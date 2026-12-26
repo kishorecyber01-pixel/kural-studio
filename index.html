@@ -6,15 +6,15 @@
 .btn.lime{color:#161a0e}#empty{background:radial-gradient(ellipse at 65% 0%,#4e674d66,transparent 55%),linear-gradient(155deg,#25322f,#191d24 68%);align-content:center;justify-items:center;border:1px dashed #7c8e7499;border-radius:12px}#empty .btn{padding:11px 21px}#empty svg{width:min(165px,90%);overflow:visible;max-height:15vh;margin-bottom:12px}#empty b{font-size:clamp(16px,2vw,22px)}#empty small{color:#c5ccc7}.controls button{display:grid;place-items:center}#presets{max-height:212px}summary{font-size:13px}#presets button{height:64px}.chosen{box-shadow:inset 0 0 0 1px var(--lime)}#needle{z-index:2}.mob{display:none}#monitor{min-height:0}#statusBox{overflow-wrap:anywhere}.timehelp{display:block;margin-top:9px}#track{touch-action:pan-x}.row button,.controls button{font-family:Arial,sans-serif}.side,.right{scrollbar-color:#474a51 #191a1e}#list:empty:after{font-size:14px}#pill{color:var(--lime);font-weight:700}
 @media(max-width:840px){.mob{display:flex;order:2;padding:8px 12px;background:var(--panel)}.mob button{flex:1}body:not(.styling) .side,body.styling .right{display:none}.right{max-height:80dvh}.side{order:3}.center{min-height:335px}#empty svg{max-height:9vh}.timeline h2{font-size:13px}.timeline #zoom{width:85px}.timeline{padding:7px 10px}#presets{max-height:144px}}
 @media(max-height:680px){#empty svg{max-height:68px;margin-bottom:0}#empty{gap:4px}}
-.row input.source{width:100%;color:#d1fc71;background:#191d18;font-size:14px;padding:8px}</style>
+.row input.source{width:100%;color:#d1fc71;background:#191d18;font-size:14px;padding:8px}#filters{display:flex;gap:6px;margin-bottom:8px}#filters button{padding:6px 9px;font-size:12px}#presets button[hidden]{display:none}#presets button:hover{border-color:#cdfa78}#presets button[data-id="44"]{background:#443529}#presets button[data-id="45"]{background:linear-gradient(135deg,#492338,#613718)}#presets button[data-id="46"]{background:#361833}#presets button[data-id="47"]{background:#143733}</style>
 <main>
-<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V6</span></div>
+<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V7</span></div>
 <div class=strip><label class=btn>＋ Video<input id=file type=file accept="video/*"></label><button id=undo title="Undo (Ctrl Z)">↶ Undo</button><button id=redo title="Redo">↷ Redo</button></div>
-<div class=strip><button id=srt>Save SRT</button><select id=quality aria-label=Resolution><option value=1280>720p · Fast</option><option value=1920>1080p</option></select><button id=mp4 class=lime>Export video ↓</button></div></header>
+<div class=strip><button id=srt>Save SRT</button><select id=quality aria-label=Resolution><option value=1280>720p · Fast</option><option value=1920>1080p</option><option value=960>540p · Draft</option></select><button id=mp4 class=lime>Export video ↓</button></div></header>
 <div class=workspace>
-<section class=side><div class=pair><h2>Style</h2><small>44 presets</small></div><h3>Templates · Motion first</h3><div id=presets></div>
+<section class=side><div class=pair><h2>Style</h2><small>48 presets</small></div><h3>Templates</h3><nav id=filters><button class=lime>All</button><button>Motion</button><button>Classic</button></nav><div id=presets></div>
 <h3>Typography</h3><select id=font aria-label=Typeface><option>Arial</option><option>Impact</option><option>Georgia</option><option>Trebuchet MS</option><option>Verdana</option><option>Courier New</option><option>Arial Black</option><option>Tahoma</option><option>Palatino Linotype</option><option>Nirmala UI</option></select>
-<div class="pair split"><select id=effect aria-label="Display"><option>Full line</option><option>One word</option><option selected>Highlight</option></select><select id=motion aria-label=Motion><option>Still</option><option>Fade</option><option selected>Pop</option><option>Rise</option><option>Gold Stack</option><option>Slide In</option><option>Spring</option><option>Lift</option><option>Tilt</option><option>Reveal</option><option>Bounce</option><option>Spotlight</option><option>Underline</option><option>Marker</option><option>Cascade</option><option>Flow</option></select></div>
+<div class="pair split"><select id=effect aria-label="Display"><option>Full line</option><option>One word</option><option selected>Highlight</option></select><select id=motion aria-label=Motion><option>Still</option><option>Fade</option><option selected>Pop</option><option>Rise</option><option>Gold Stack</option><option>Slide In</option><option>Spring</option><option>Lift</option><option>Tilt</option><option>Reveal</option><option>Bounce</option><option>Spotlight</option><option>Underline</option><option>Marker</option><option>Cascade</option><option>Flow</option><option>Ticket</option><option>Sunrise</option><option>Beat</option><option>Scroll</option></select></div>
 <div class=pair><label>Text <input id=color type=color value="#ffffff"></label><label>Accent <input id=accent type=color value="#d1fc71"></label></div>
 <div class=pair><label for=size>Size</label><input id=size type=range min=7 max=22 value=11><label><input id=caps type=checkbox> CAPS</label></div>
 <div class=pair><label for=height>Height</label><input type=range min=18 max=88 value=76 id=height><button id=center>Center</button></div>
@@ -32,8 +32,8 @@
 </section>
 <section class=right><div class=pair><h2>Captions <em id=count>0</em></h2><label class=btn>Import SRT<input hidden type=file id=load accept=".srt"></label></div>
 <nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=roman>Tamil → Tanglish</option><option value=mixed>Mixed Tamil + English → Tanglish</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
-<button id=generate class="lime wide">✦ Generate captions</button><label class=timehelp><input type=checkbox id=precise checked> AI word timing · slower</label><small id=help>Translations use estimated word timing. Clips over 60 seconds default to faster phrase timing.</small>
-<hr><div style="font-size:12px;color:#ccc;margin-bottom:8px">Tanglish review · Edit the green Tamil line to regenerate. Edit the lower line for final spelling.</div><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
+<button id=generate class="lime wide">✦ Generate captions</button><label class=timehelp><input type=checkbox id=precise checked> AI word timing · slower</label><label class=timehelp><input type=checkbox checked id=cleanAudio> Reduce rumble &amp; quiet noise</label><label class=timehelp><input type=checkbox checked id=recover> Retry missed speech</label><small id=help>Translations use estimated word timing. Clips over 60 seconds default to faster phrase timing.</small>
+<hr><div style="font-size:12px;color:#ccc;margin-bottom:8px">Tanglish review · Edit the green Tamil line to regenerate. Edit the lower line for final spelling.</div><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=retryGap>Retry gap</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
 <details><summary style="cursor:pointer;color:#d1fc71;margin:10px 0">Use my Tanglish script</summary><small>Generate first. Paste one line per caption for exact line matching, or a paragraph for estimated word placement. Keeps caption times.</small><textarea id=scriptText rows=4 style="width:100%;background:#141518;color:white;padding:8px" placeholder="Paste your correct words here"></textarea><button id=syncText>Apply script</button></details><div hidden id=corrections><input class=wide placeholder="Find text" id=from><input class=wide placeholder="Correct spelling or phrase" id=to><label><input type=checkbox id=keep> Remember on this device</label><button class=wide id=apply>Replace all</button><div id=savedWords class=mini></div></div><details id=wordpanel><summary style="cursor:pointer;margin-top:12px">Word timing · seconds</summary><small>Seek to a caption to adjust each word’s start.</small><div id=words></div></details>
 <small class=timehelp>Start and end in seconds · Drag clip edges in the timeline to trim.</small><div id=list></div></section></div>
 <nav class=mob><button class=lime id=capTab>Captions</button><button id=styleTab>Style &amp; effects</button></nav><div class=timeline><div class=pair><div class="strip mini"><h2>Timeline</h2><button id=split>Split</button><button id=join>Merge next</button></div><div class=strip><small>Zoom</small><input id=zoom aria-label=Zoom type=range min=1 max=12 step=.5 value=1></div></div>
@@ -89,7 +89,7 @@ async function start(task){
  finally{clearTimeout(timer);$('close').hidden=false;main.inert=false;job=null;$('cancel').hidden=true;$('meter').hidden=true}
 }
 function speechWorker(){
- self.onmessage=async({data:{samples,mode,model,preciseWords}})=>{
+ self.onmessage=async({data:{samples,mode,model,preciseWords,mixed,denoise,recover}})=>{
  try{
  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js')
  env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
@@ -114,6 +114,24 @@ function speechWorker(){
  return out.join(' ')
  }
  let retries=0
+ const rms=(a,b)=>{let n=0;for(let i=a;i<b;i++)n+=samples[i]*samples[i];return Math.sqrt(n/Math.max(1,b-a))}
+ if(denoise){
+ let last=0,y=0
+ for(let i=0;i<samples.length;i++){const x=samples[i];y=.97*(y+x-last);last=x;samples[i]=y}
+ const levels=[]
+ for(let i=0;i<samples.length;i+=320)levels.push(rms(i,Math.min(i+320,samples.length)))
+ const sorted=levels.slice().sort((a,b)=>a-b),floor=Math.min(sorted[Math.floor(sorted.length*.12)],sorted[Math.floor(sorted.length*.9)]*.16,.012)||0
+ let gain=1
+ for(let i=0;i<samples.length;i++){
+ const target=Math.max(.28,Math.min(1,levels[Math.floor(i/320)]/(floor*1.8+.000001)))
+ gain+=(target-gain)*(target>gain?.03:.001);samples[i]*=gain
+ }
+ }
+ function audible(a,b){
+ let n=0
+ for(let i=a;i+480<=b;i+=480)if(rms(i,i+480)>.006&&++n>=6)return true
+ return false
+ }
  async function section(start,end,retry=true){
  const duration=(end-start)/rate
  postMessage({msg:'Listening · '+Math.floor(start/rate)+'s of '+Math.ceil(samples.length/rate)+'s'})
@@ -130,9 +148,12 @@ function speechWorker(){
  const text=clean(res.text||'')
  const parts=res.chunks||[]
  const repeated=!precise&&parts.some((c,i)=>i>0&&c.text.trim().toLowerCase()===parts[i-1].text.trim().toLowerCase())
- const gap=parts.some((c,i)=>c.timestamp[0]-(parts[i-1]?.timestamp[1]??0)>2.4)||duration-(parts.at(-1)?.timestamp[1]??duration)>2.4
+ const gap=recover&&[...parts,{timestamp:[duration]}].some((c,i)=>{
+ const a=i?parts[i-1].timestamp[1]??duration:0,b=c.timestamp[0]
+ return b-a>1.1&&audible(start+Math.ceil((a+.08)*rate),Math.min(end,start+Math.floor((b-.08)*rate)))
+ })
  const bad=repeated||!text||text.length<.8*(res.text||'').trim().length||text.split(/\s+/).length>duration*4+4||parts.some(c=>c.timestamp[0]>=duration+.08||c.timestamp[1]!==null&&c.timestamp[1]<=c.timestamp[0])
- if(retry&&duration>5&&(bad||gap)){
+ if(retry&&duration>4&&(bad||gap)&&(!recover||audible(start,end))){
  retries++;const mid=cut(start,end,.5)
  await section(start,mid,false);await section(mid,end,false);return
  }
@@ -166,12 +187,12 @@ function speechWorker(){
  for(let i=mid-rate;i<mid+rate;i+=320){
  let energy=0
  for(let k=i-480;k<i+480;k+=4)energy+=samples[k]**2
- if(energy<best){best=energy;pos=i}
+ if(mixed)energy+=.0001*Math.abs(i-mid)/rate; if(energy<best){best=energy;pos=i}
  }
  return pos
  }
  for(let start=0;start<samples.length;){
- const end=samples.length-start>rate*15?cut(start,start+rate*12,1):samples.length
+ const end=samples.length-start>rate*(mixed?10:15)?cut(start,start+rate*(mixed?8:12),1):samples.length
  await section(start,end);start=end
  if(chunks.length)postMessage({partial:{chunks,retries},seconds:end/rate,total:samples.length/rate})
  }
@@ -179,17 +200,23 @@ function speechWorker(){
  }catch(e){postMessage({error:e.message})}
  }
 }
-async function generate(j){
+async function generate(j,range=null){
  statusText('Reading audio…')
  const ctx=new AudioContext({sampleRate:16000})
  let decoded
  try{decoded=await ctx.decodeAudioData(await clip.arrayBuffer())}finally{await ctx.close()}
  if(job!==j)return
- const samples=new Float32Array(decoded.length)
+ const shift=range?.[0]||0,base=Math.round(shift*16000)
+ const samples=new Float32Array(Math.max(0,Math.min(decoded.length,range?Math.round(range[1]*16000):decoded.length)-base))
+ if(!samples.length)throw Error('No audio in this gap.')
  for(let k=0;k<decoded.numberOfChannels;k++){
  const channel=decoded.getChannelData(k)
- for(let i=0;i<samples.length;i++)samples[i]+=channel[i]/decoded.numberOfChannels
+ for(let i=0;i<samples.length;i++)samples[i]+=channel[base+i]/decoded.numberOfChannels
  }
+ const energy=new Float32Array(Math.ceil(samples.length/160))
+ for(let i=0;i<samples.length;i++)energy[Math.floor(i/160)]+=Math.abs(samples[i])/160
+ const duration=samples.length/16000
+ decoded=null
  const url=URL.createObjectURL(new Blob(['('+speechWorker.toString()+')()'],{type:'text/javascript'}))
  const worker=new Worker(url);URL.revokeObjectURL(url)
  statusText('Loading AI · first use needs internet')
@@ -210,15 +237,15 @@ async function generate(j){
  else if(data.result)resolve(data.result)
  else statusText(data.msg,progress||undefined)
  }
- worker.postMessage({samples,preciseWords:$('precise').checked,mode:$('mode').value==='roman'?'ta':$('mode').value==='mixed'?'auto':$('mode').value,model:$('model').value},[samples.buffer])
+ worker.postMessage({samples,mixed:$('mode').value==='mixed',denoise:$('cleanAudio').checked,recover:$('recover').checked,preciseWords:$('precise').checked,mode:$('mode').value==='roman'?'ta':$('mode').value==='mixed'?'auto':$('mode').value,model:$('model').value},[samples.buffer])
  })
  }finally{worker.terminate();$('finish').hidden=true;$('finish').onclick=null}
  if(job!==j)return
  const cues=[]
  for(const c of result.chunks||[]){
  const previous=cues.at(-1)
- if(previous&&!c.times&&Math.abs(previous[1]-c.timestamp[0])<.3&&previous[2].toLowerCase()===c.text.trim().toLowerCase()){previous[1]=Math.min(decoded.duration,c.timestamp[1]);continue}
- const a=Math.max(c.timestamp[0]||0,cues.at(-1)?.[1]||0),b=Math.min(c.timestamp[1]??decoded.duration,decoded.duration)
+ if(previous&&!c.times&&Math.abs(previous[1]-c.timestamp[0])<.3&&previous[2].toLowerCase()===c.text.trim().toLowerCase()){previous[1]=Math.min(duration,c.timestamp[1]);continue}
+ const a=Math.max(c.timestamp[0]||0,cues.at(-1)?.[1]||0),b=Math.min(c.timestamp[1]??duration,duration)
  if(b>a&&c.text.trim()){
  const words=c.text.trim().split(/\s+/)
  if(c.times&&c.times.length===words.length){cues.push([a,b,c.text.trim(),c.times]);continue}
@@ -229,7 +256,7 @@ async function generate(j){
  }
  }
  }
- if(!cues.length&&result.text?.trim())cues.push([0,decoded.duration,result.text.trim()])
+ if(!cues.length&&result.text?.trim())cues.push([0,duration,result.text.trim()])
  if(!cues.length)throw Error('No speech detected. Check the audio or import SRT.')
  for(let i=1;i<cues.length;i++)if(cues[i][0]-cues[i-1][1]<.25)cues[i-1][1]=cues[i][0]
  for(const item of cues){
@@ -237,7 +264,29 @@ async function generate(j){
  if(['mixed','roman'].includes($('mode').value)){item[4]=original;item[2]=convert(original)}
  else item[2]=correct(original)
  if(original.split(/\s+/).length!==item[2].split(/\s+/).length)item[3]=null
+ if(!item[3]){
+ const words=item[2].trim().split(/\s+/),est=starts(item[0],item[1],words,{})
+ item[3]=est.map((n,i)=>{
+ if(!i)return n
+ const radius=Math.min(.13,(n-est[i-1])*.32,((est[i+1]??item[1])-n)*.32)
+ let best=n,score=Infinity
+ for(let k=Math.ceil((n-radius)*100);k<=(n+radius)*100;k++){
+ const value=energy[k]+.06*Math.abs(k/100-n)
+ if(value<score){score=value;best=k/100}
+ }
+ return best
+ })
+ }
  item[0]=+item[0].toFixed(3);item[1]=+item[1].toFixed(3)}
+ if(range){
+ const combined=lines().map(([a,b,t,r])=>[a,b,t,r.times,r.source])
+ for(const c of cues){
+ c[0]=Math.max(shift,+(shift+c[0]).toFixed(3));c[1]=Math.min(range[1],+(shift+c[1]).toFixed(3))
+ if(c[3])c[3]=c[3].map(n=>n+shift)
+ if(c[1]>c[0])combined.push(c)
+ }
+ populate(combined.sort((a,b)=>a[0]-b[0]));statusText('Gap retried. Check the new words or use Undo.');return
+ }
  populate(cues.filter(x=>x[1]>x[0]));say('Review names and numbers before export.');statusText((result.stopped?'Partial draft · ':'')+cues.length+' captions · '+result.retries+' sections retried. Use Check gaps before exporting.')
 }
 async function renderVideo(j){
@@ -265,7 +314,7 @@ async function renderVideo(j){
  if(job!==j)return
  try{
  const output=new M.Output({format:ext==='mp4'?new M.Mp4OutputFormat():new M.WebMOutputFormat(),target:new M.BufferTarget()})
- const conv=await M.Conversion.init({input,output,video:{codec:ext==='mp4'?'avc':'vp8',processedWidth:w,processedHeight:h,bitrate:w*h>1000000?6000000:3000000,forceTranscode:true,process},showWarnings:false})
+ const conv=await M.Conversion.init({input,output,video:{codec:ext==='mp4'?'avc':'vp8',processedWidth:w,processedHeight:h,bitrate:w*h<=520000?1750000:w*h>1000000?6000000:3000000,forceTranscode:true,process},showWarnings:false})
  if(!conv.isValid||conv.discardedTracks.some(d=>['video','audio'].includes(d.track.type)))throw Error('Cannot encode this video with audio. Try desktop Chrome and H.264/AAC MP4.')
  if(job!==j)return
  j.abort=()=>conv.cancel().catch(()=>{})
@@ -333,20 +382,27 @@ names.forEach((name,i)=>{
  $('effect').selectedIndex=[2,1,0,2][group];highlightPreset();preview();remember()
  };$('presets').append(b)
 })
-const reels=['RS Gold','Glide','Elastic','Float','Slant','Curtain','Pulse','Neon','Trace','Paper','Steps','Wave']
+const reels=['RS Gold','Glide','Elastic','Float','Slant','Curtain','Pulse','Neon','Trace','Paper','Steps','Wave','Ticket','Sunrise','Beat','Scroll']
 reels.forEach((name,j)=>{
- const b=document.createElement('button'),c='#'+['ffed36','80efff','ff9183','ffffff','ffb847','bda6ff','ceff63','39ffda','ffe36a','ff93c4','b6cfff','75e6ff'][j]
- b.dataset.id=32+j;b.textContent=name;b.style.color=c;b.style.order=-1
- const sub=document.createElement('span');sub.textContent=['Stacked words','Slide','Spring','Fade up','Tilt','Wipe','Bounce','Glow','Underline','Marker','Build','Wave'][j];b.append(sub)
+ const b=document.createElement('button'),c='#'+['ffed36','80efff','ff9183','ffffff','ffb847','bda6ff','ceff63','39ffda','ffe36a','ff93c4','b6cfff','75e6ff','ffd997','ff985a','fc66a4','7af3d6'][j]
+ b.dataset.id=32+j;b.textContent=name;b.style.color=c;b.style.order=j>=12?-2:-1
+ const sub=document.createElement('span');sub.textContent=['Stacked words','Slide','Spring','Fade up','Tilt','Wipe','Bounce','Glow','Underline','Marker','Build','Wave','Cut paper','Soft shadow','Double pulse','Roll up'][j];b.append(sub)
  b.onclick=()=>{
- template=32+j;$('motion').selectedIndex=4+j;$('effect').selectedIndex=j<5?1:2
- $('font').selectedIndex=[1,6,6,2,1,4,6,0,3,4,5,3][j];$('caps').checked=j<3||j===4||j===7
- $('color').value=j<5?c:'#ffffff';$('accent').value=c;$('box').checked=false
- $('height').value=j===0?64:73;$('size').value=j<5?16:11;offset=.5
+ template=32+j;$('motion').selectedIndex=4+j;$('effect').selectedIndex=j<5||j>=14?1:2
+ $('font').selectedIndex=[1,6,6,2,1,4,6,0,3,4,5,3,5,2,6,1][j];$('caps').checked=j<3||j===4||j===7||j>=14
+ $('color').value=j<5||j>=14?c:'#ffffff';$('accent').value=c;$('box').checked=false
+ $('height').value=j===0?64:73;$('size').value=j<5||j>=14?16:11;offset=.5
  highlightPreset();commit()
  }
  $('presets').append(b)
 })
+$('filters').onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return
+ for(const b of $('filters').children)b.classList.toggle('lime',b===e.target)
+ const group=e.target.textContent
+ for(const b of $('presets').children)b.hidden=group==='Motion'?+b.dataset.id<32:group==='Classic'?+b.dataset.id>=32:false
+ $('presets').scrollTop=0
+}
 highlightPreset()
 function fit(){
  const m=$('monitor'),w=v.videoWidth||9,h=v.videoHeight||16,k=Math.min((m.clientWidth-30)/w,(m.clientHeight-108)/h)
@@ -492,9 +548,19 @@ $('apply').onclick=()=>{
  if($('keep').checked){dictionary=dictionary.filter(d=>d[0]!==from);dictionary.push([from,to]);dictionaryView()}
  commit();say(changed+' lines corrected.'+($('keep').checked?' Saved for future AI captions.':''))
 }
-$('gaps').onclick=()=>{
+function findGaps(){
  let end=0,found=[]
  for(const [a,b] of [...lines(),[v.duration,v.duration]]){if(a-end>1.2)found.push([end,a]);end=Math.max(end,b)}
+ return found
+}
+$('retryGap').onclick=()=>{
+ if(!list.children.length)return say('Generate captions first.')
+ const gaps=findGaps(),range=gaps.find(([a,b])=>a<=v.currentTime+.05&&b>v.currentTime)||gaps.find(([a])=>a>v.currentTime)||gaps[0]
+ if(!range)return say('No gaps longer than 1.2 seconds.')
+ v.pause();v.currentTime=range[0];start(j=>generate(j,range))
+}
+$('gaps').onclick=()=>{
+ const found=findGaps()
  const next=found.find(([a])=>a>v.currentTime+.05)||found[0]
  if(!next)return say('No gaps longer than 1.2 seconds.')
  v.currentTime=next[0];v.play().catch(()=>{});say(found.length+' gaps including possible silence. Review '+next.map(x=>x.toFixed(1)).join(' – ')+' seconds.')
@@ -568,7 +634,9 @@ function layout(w,h){
  return all
 }
 function draw(g,w,h,t,all){
- const cue=all.find(c=>t>=c.a&&t<c.b)
+ let lo=0,hi=all.length
+ while(lo<hi){const mid=(lo+hi)>>1;if(all[mid].a<=t)lo=mid+1;else hi=mid}
+ const cue=lo&&t<all[lo-1].b?all[lo-1]:null
  if(!cue)return null
  const {a,b,page,r,font,gap,times}=cue
  const current=times.findLastIndex(n=>n<=t),motion=$('motion').selectedIndex
@@ -615,6 +683,14 @@ function draw(g,w,h,t,all){
  g.fillStyle=o.key||$('effect').selectedIndex===2&&current===o.i?$('accent').value:$('color').value
  g.save()
  const active=o.i===current,progress=Math.max(0,Math.min(1,(t-times[o.i])/Math.min(.22,(times[o.i+1]??b)-times[o.i])))
+ if(motion===16){
+ g.translate(x+o.width/2,y-font*.38);g.rotate((o.i%2?1:-1)*.035);g.translate(-x-o.width/2,-y+font*.38)
+ g.fillStyle=active?$('accent').value:'#fffaf0';g.fillRect(x-gap*.34,y-font*.91,o.width+gap*.68,font*1.13)
+ g.fillStyle='#201912';g.lineWidth=.01
+ }
+ if(motion===17){g.shadowColor='#582315';g.shadowOffsetY=font*.09;g.shadowBlur=font*.08;g.translate(0,(1-k)*font*.5);g.globalAlpha=k}
+ if(motion===18){const z=.88+.12*k+.12*Math.sin(u*Math.PI*2)*(1-u);g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy);g.shadowColor='#a51754';g.shadowOffsetX=font*.05;g.shadowOffsetY=font*.07}
+ if(motion===19){g.beginPath();g.rect(0,y-font*1.1,w,font*1.4);g.clip();g.translate(0,font*1.18*(1-k)-font*.85*Math.max(0,1-(b-t)/Math.min(.09,(b-a)*.25))**2)}
  if(motion===10&&active)g.translate(0,-font*.24*Math.sin(progress*Math.PI))
  if(motion===11&&active){g.shadowColor=$('accent').value;g.shadowBlur=font*.34}
  if(motion===12&&active){g.fillStyle=$('accent').value;g.fillRect(x,y+font*.1,o.width*(1-(1-progress)**3),font*.08)}
