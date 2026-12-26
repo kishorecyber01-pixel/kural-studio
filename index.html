@@ -8,13 +8,13 @@
 @media(max-height:680px){#empty svg{max-height:68px;margin-bottom:0}#empty{gap:4px}}
 .row input.source{width:100%;color:#d1fc71;background:#191d18;font-size:14px;padding:8px}</style>
 <main>
-<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V5</span></div>
+<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V6</span></div>
 <div class=strip><label class=btn>＋ Video<input id=file type=file accept="video/*"></label><button id=undo title="Undo (Ctrl Z)">↶ Undo</button><button id=redo title="Redo">↷ Redo</button></div>
 <div class=strip><button id=srt>Save SRT</button><select id=quality aria-label=Resolution><option value=1280>720p · Fast</option><option value=1920>1080p</option></select><button id=mp4 class=lime>Export video ↓</button></div></header>
 <div class=workspace>
-<section class=side><div class=pair><h2>Style</h2><small>32 presets</small></div><h3>Templates</h3><div id=presets></div>
+<section class=side><div class=pair><h2>Style</h2><small>44 presets</small></div><h3>Templates · Motion first</h3><div id=presets></div>
 <h3>Typography</h3><select id=font aria-label=Typeface><option>Arial</option><option>Impact</option><option>Georgia</option><option>Trebuchet MS</option><option>Verdana</option><option>Courier New</option><option>Arial Black</option><option>Tahoma</option><option>Palatino Linotype</option><option>Nirmala UI</option></select>
-<div class="pair split"><select id=effect aria-label="Display"><option>Full line</option><option>One word</option><option selected>Highlight</option></select><select id=motion aria-label=Motion><option>Still</option><option>Fade</option><option selected>Pop</option><option>Rise</option></select></div>
+<div class="pair split"><select id=effect aria-label="Display"><option>Full line</option><option>One word</option><option selected>Highlight</option></select><select id=motion aria-label=Motion><option>Still</option><option>Fade</option><option selected>Pop</option><option>Rise</option><option>Gold Stack</option><option>Slide In</option><option>Spring</option><option>Lift</option><option>Tilt</option><option>Reveal</option><option>Bounce</option><option>Spotlight</option><option>Underline</option><option>Marker</option><option>Cascade</option><option>Flow</option></select></div>
 <div class=pair><label>Text <input id=color type=color value="#ffffff"></label><label>Accent <input id=accent type=color value="#d1fc71"></label></div>
 <div class=pair><label for=size>Size</label><input id=size type=range min=7 max=22 value=11><label><input id=caps type=checkbox> CAPS</label></div>
 <div class=pair><label for=height>Height</label><input type=range min=18 max=88 value=76 id=height><button id=center>Center</button></div>
@@ -31,10 +31,10 @@
 <div class="strip controls"><button id=prev title="Previous line">❮</button><button id=play class=lime aria-label="Play or pause">▶︎</button><button id=next title="Next line">❯</button><span class=clock id=time>00:00 / 00:00</span><button id=mute aria-label="Mute or unmute">♪</button></div>
 </section>
 <section class=right><div class=pair><h2>Captions <em id=count>0</em></h2><label class=btn>Import SRT<input hidden type=file id=load accept=".srt"></label></div>
-<nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=roman>Tamil → Tanglish</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
+<nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=roman>Tamil → Tanglish</option><option value=mixed>Mixed Tamil + English → Tanglish</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
 <button id=generate class="lime wide">✦ Generate captions</button><label class=timehelp><input type=checkbox id=precise checked> AI word timing · slower</label><small id=help>Translations use estimated word timing. Clips over 60 seconds default to faster phrase timing.</small>
 <hr><div style="font-size:12px;color:#ccc;margin-bottom:8px">Tanglish review · Edit the green Tamil line to regenerate. Edit the lower line for final spelling.</div><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
-<div hidden id=corrections><input class=wide placeholder="Find text" id=from><input class=wide placeholder="Correct spelling or phrase" id=to><label><input type=checkbox id=keep> Remember on this device</label><button class=wide id=apply>Replace all</button><div id=savedWords class=mini></div></div><details id=wordpanel><summary style="cursor:pointer;margin-top:12px">Word timing · seconds</summary><small>Seek to a caption to adjust each word’s start.</small><div id=words></div></details>
+<details><summary style="cursor:pointer;color:#d1fc71;margin:10px 0">Use my Tanglish script</summary><small>Generate first. Paste one line per caption for exact line matching, or a paragraph for estimated word placement. Keeps caption times.</small><textarea id=scriptText rows=4 style="width:100%;background:#141518;color:white;padding:8px" placeholder="Paste your correct words here"></textarea><button id=syncText>Apply script</button></details><div hidden id=corrections><input class=wide placeholder="Find text" id=from><input class=wide placeholder="Correct spelling or phrase" id=to><label><input type=checkbox id=keep> Remember on this device</label><button class=wide id=apply>Replace all</button><div id=savedWords class=mini></div></div><details id=wordpanel><summary style="cursor:pointer;margin-top:12px">Word timing · seconds</summary><small>Seek to a caption to adjust each word’s start.</small><div id=words></div></details>
 <small class=timehelp>Start and end in seconds · Drag clip edges in the timeline to trim.</small><div id=list></div></section></div>
 <nav class=mob><button class=lime id=capTab>Captions</button><button id=styleTab>Style &amp; effects</button></nav><div class=timeline><div class=pair><div class="strip mini"><h2>Timeline</h2><button id=split>Split</button><button id=join>Merge next</button></div><div class=strip><small>Zoom</small><input id=zoom aria-label=Zoom type=range min=1 max=12 step=.5 value=1></div></div>
 <div id=rail><div id=track><canvas id=wave></canvas><div id=needle></div></div></div><small id=statusBox role=status>Choose a video to start. Your media stays on this device.</small></div></main>
@@ -210,7 +210,7 @@ async function generate(j){
  else if(data.result)resolve(data.result)
  else statusText(data.msg,progress||undefined)
  }
- worker.postMessage({samples,preciseWords:$('precise').checked,mode:$('mode').value==='roman'?'ta':$('mode').value,model:$('model').value},[samples.buffer])
+ worker.postMessage({samples,preciseWords:$('precise').checked,mode:$('mode').value==='roman'?'ta':$('mode').value==='mixed'?'auto':$('mode').value,model:$('model').value},[samples.buffer])
  })
  }finally{worker.terminate();$('finish').hidden=true;$('finish').onclick=null}
  if(job!==j)return
@@ -234,7 +234,7 @@ async function generate(j){
  for(let i=1;i<cues.length;i++)if(cues[i][0]-cues[i-1][1]<.25)cues[i-1][1]=cues[i][0]
  for(const item of cues){
  const original=item[2]
- if($('mode').value==='roman'){item[4]=original;item[2]=convert(original)}
+ if(['mixed','roman'].includes($('mode').value)){item[4]=original;item[2]=convert(original)}
  else item[2]=correct(original)
  if(original.split(/\s+/).length!==item[2].split(/\s+/).length)item[3]=null
  item[0]=+item[0].toFixed(3);item[1]=+item[1].toFixed(3)}
@@ -319,11 +319,11 @@ $('restore').onclick=()=>{const val=localStorage.getItem(key);if(val){undo.push(
 $('close').onclick=()=>$('bar').hidden=true
 const palettes=['d1fc71','ffbd68','79e8ff','ff899c','d3adff','90f1c4','ffeb54','ffa777']
 const names='Lime Ember Glacial Blush Violet Mint Solar Peach Punch Amber Surf Cherry Velvet Sage Gold Coral Scout Flame Aqua Berry Iris Forest Flash Mango Olive Copper Ocean Rose Lilac Jade Honey Dune'.split(' ')
-function highlightPreset(){[...$('presets').children].forEach((b,i)=>b.classList.toggle('chosen',i===template))}
+function highlightPreset(){[...$('presets').children].forEach((b,i)=>b.classList.toggle('chosen',Number(b.dataset.id)===template))}
 names.forEach((name,i)=>{
  const b=document.createElement('button'),color='#'+palettes[i%8],group=Math.floor(i/8)
  const face=[6,1,2,5,4,3,0,7][(i+group)%8]
- b.style.fontFamily=$('font').options[face].text+',sans-serif'
+ b.dataset.id=i;b.style.fontFamily=$('font').options[face].text+',sans-serif'
  b.style.color=color;b.textContent=group===1?name.toUpperCase():name
  if(group===2)b.style.fontStyle='italic'
  const small=document.createElement('span');small.textContent=['Focus','Pop','Editorial','Ink'][group];b.append(small)
@@ -332,6 +332,20 @@ names.forEach((name,i)=>{
  $('motion').selectedIndex=[3,2,1,0][group];$('caps').checked=group===1;$('box').checked=group===3
  $('effect').selectedIndex=[2,1,0,2][group];highlightPreset();preview();remember()
  };$('presets').append(b)
+})
+const reels=['RS Gold','Glide','Elastic','Float','Slant','Curtain','Pulse','Neon','Trace','Paper','Steps','Wave']
+reels.forEach((name,j)=>{
+ const b=document.createElement('button'),c='#'+['ffed36','80efff','ff9183','ffffff','ffb847','bda6ff','ceff63','39ffda','ffe36a','ff93c4','b6cfff','75e6ff'][j]
+ b.dataset.id=32+j;b.textContent=name;b.style.color=c;b.style.order=-1
+ const sub=document.createElement('span');sub.textContent=['Stacked words','Slide','Spring','Fade up','Tilt','Wipe','Bounce','Glow','Underline','Marker','Build','Wave'][j];b.append(sub)
+ b.onclick=()=>{
+ template=32+j;$('motion').selectedIndex=4+j;$('effect').selectedIndex=j<5?1:2
+ $('font').selectedIndex=[1,6,6,2,1,4,6,0,3,4,5,3][j];$('caps').checked=j<3||j===4||j===7
+ $('color').value=j<5?c:'#ffffff';$('accent').value=c;$('box').checked=false
+ $('height').value=j===0?64:73;$('size').value=j<5?16:11;offset=.5
+ highlightPreset();commit()
+ }
+ $('presets').append(b)
 })
 highlightPreset()
 function fit(){
@@ -534,6 +548,17 @@ function layout(w,h){
  if(x&&x+width>max){rows.push([]);x=0}
  rows.at(-1).push({word,i,width,key:keys.includes(raw.toLowerCase().replace(/[.,!?]/g,''))});x+=width+gap
  })
+ const stack=$('motion').selectedIndex===4
+ if(stack){
+ const flat=rows.flat()
+ for(let i=0;i<flat.length;){
+ const n=flat.length-i===4?2:Math.min(3,flat.length-i)
+ const last=i+n-1
+ all.push({a:times[i],b:times[last+1]??end,page:[[flat[last]]],top:flat.slice(i,last).map(o=>o.word).join(' '),r,font,gap,times})
+ i+=n
+ }
+ continue
+ }
  const pages=$('effect').selectedIndex===1?rows.flat().map(o=>[[o]]):rows.filter((_,i)=>i%2===0).map((_,i)=>rows.slice(i*2,i*2+2))
  for(const page of pages){
  const first=page[0][0].i,last=page.at(-1).at(-1).i
@@ -553,13 +578,50 @@ function draw(g,w,h,t,all){
  if(motion===1)g.globalAlpha=.35+.65*k
  if(motion===2){g.translate(w*offset,anchor);g.scale(.9+.1*k,.9+.1*k);g.translate(-w*offset,-anchor)}
  if(motion===3)g.translate(0,(1-k)*font*.55)
+ const cx=w*offset,cy=anchor-font*.38
+ const u=Math.min(1,(t-a)/Math.min(.24,(b-a)*.6))
+ if(motion===4){
+ const o=page[0][0],f=Math.min(font*1.14,w*.16),x=Math.max(w*.45,Math.min(w*.55,cx))
+ const y=Math.max(1.55*f,anchor)
+ g.textAlign='center';g.shadowColor='#100a09aa';g.shadowBlur=f*.14;g.shadowOffsetY=f*.055
+ if(cue.top){
+ g.font='bold '+f*.29+'px Arial,sans-serif';g.letterSpacing=f*.052+'px';g.fillStyle='#fff'
+ g.globalAlpha=k;g.fillText(cue.top,x,y-f*.88+(1-k)*f*.14,w*.84);g.letterSpacing='0px'
+ }
+ const start=cue.top?Math.min(times[o.i],a+.54*(b-a)):a
+ if(t>=start){
+ const p=Math.min(1,(t-start)/Math.min(.16,(b-start)*.65)),ease=1-(1-p)**3
+ g.globalAlpha=Math.min(1,p*3,(b-t)/.045);g.translate(x,y+f*.36*(1-ease))
+ g.scale(.74+.035*Math.sin(Math.PI*p),.82+.18*ease);g.font=fontString(f)
+ g.fillStyle=$('color').value;g.lineWidth=f*.026;g.strokeStyle=g.fillStyle
+ g.strokeText(o.word,0,0,w*1.08);g.fillText(o.word,0,0,w*1.08)
+ }
+ g.restore();return r
+ }
+ if(motion===5)g.translate(-w*.23*(1-k),0)
+ if(motion===6||motion===8){
+ g.translate(cx,cy)
+ if(motion===6){const z=.68+.32*k+.15*Math.sin(Math.PI*u);g.scale(z,z)}
+ else g.rotate(-.24*(1-k)-.045)
+ g.translate(-cx,-cy)
+ }
+ if(motion===7) {g.globalAlpha=k;g.translate(0,font*(1-k))}
+ if(motion===9){g.beginPath();g.rect(0,0,w*k,h);g.clip()}
  page.forEach((row,j)=>{
  const width=row.reduce((n,o)=>n+o.width+gap,-gap)
  let x=Math.max(.06*w,Math.min(w*.94-width,w*offset-width/2)),y=Math.max(font*1.12,Math.min(anchor,h-font*.35)-(page.length-1-j)*font*1.28)
  if($('box').checked){g.fillStyle='#0d0e13eb';g.beginPath();g.roundRect(x-font*.24,y-font,width+font*.48,font*1.29,font*.19);g.fill()}
  for(const o of row){
  g.fillStyle=o.key||$('effect').selectedIndex===2&&current===o.i?$('accent').value:$('color').value
- g.strokeText(o.word,x,y,w*.85);g.fillText(o.word,x,y,w*.85);x+=o.width+gap
+ g.save()
+ const active=o.i===current,progress=Math.max(0,Math.min(1,(t-times[o.i])/Math.min(.22,(times[o.i+1]??b)-times[o.i])))
+ if(motion===10&&active)g.translate(0,-font*.24*Math.sin(progress*Math.PI))
+ if(motion===11&&active){g.shadowColor=$('accent').value;g.shadowBlur=font*.34}
+ if(motion===12&&active){g.fillStyle=$('accent').value;g.fillRect(x,y+font*.1,o.width*(1-(1-progress)**3),font*.08)}
+ if(motion===13&&active){g.fillStyle=$('accent').value;g.beginPath();g.roundRect(x-gap*.38,y-font*.92,o.width+gap*.76,font*1.13,font*.12);g.fill();g.fillStyle='#111119';g.lineWidth=.01}
+ if(motion===14){g.globalAlpha=Math.min(1,progress*3);g.translate(0,font*.25*(1-progress)**3)}
+ if(motion===15)g.translate(0,font*.12*Math.sin((t-a)*7-o.i))
+ g.strokeText(o.word,x,y,w*.85);g.fillText(o.word,x,y,w*.85);g.restore();x+=o.width+gap
  }
  })
  g.restore();return r
@@ -653,7 +715,7 @@ document.onkeydown=e=>{
 }
 function timingControl(){
  const translating=['en','translate'].includes($('mode').value)
- $('generate').textContent=$('mode').value==='roman'?'✦ Generate Tanglish':'✦ Generate captions'
+ $('generate').textContent=['mixed','roman'].includes($('mode').value)?'✦ Generate Tanglish':'✦ Generate captions'
  $('precise').disabled=translating
  $('precise').parentElement.hidden=translating
  $('help').textContent=translating?'Translated words use estimated timing. Check names and quantities.':$('precise').checked?'AI word timing may be slow. Uncheck for faster phrase timing.':'Faster phrase timing · individual words are estimated.'
@@ -668,6 +730,21 @@ function tabs(on){
 }
 $('capTab').onclick=()=>tabs(false);$('styleTab').onclick=()=>tabs(true)
 
+$('syncText').onclick=()=>{
+ const rows=lines(),raw=$('scriptText').value.trim(),parts=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean),words=raw.split(/\s+/)
+ if(!rows.length||!raw)return say('Generate or import captions first, then paste your script.')
+ if(words.length<rows.length)return say('Use at least one word for each caption.')
+ const lengths=rows.map(x=>Math.max(1,x[2].split(/\s+/).length)),total=lengths.reduce((a,b)=>a+b,0)
+ let pos=0,sum=0
+ rows.forEach(([a,b,t,r],i)=>{
+ sum+=lengths[i]
+ const end=Math.max(pos+1,Math.min(words.length-rows.length+i+1,Math.round(words.length*sum/total)))
+ const text=parts.length===rows.length?parts[i]:words.slice(pos,end).join(' ')
+ if(text.split(/\s+/).length!==lengths[i])r.times=null
+ r.lastChild.value=text;pos=end
+ })
+ commit();say('Script applied. Check word timing before export. Undo restores your draft.')
+}
 function tanglish(text){
  const phrases={
  'அவர்களுக்கு':'avangalukku','அவர்கள்':'avanga','அவங்க':'avanga','எங்களுடைய':'engaloda','எங்களோட':'engaloda','உங்கள்':'unga','உங்க':'unga','உங்களுடைய':'ungaloda','எனக்கு':'enakku','நமக்கு':'namakku','உங்களுக்கு':'ungalukku','இன்றைக்கு':'innaikku','இன்னிக்கு':'inniku','நாளைக்கு':'naalaikku','நேற்று':'nethu','இப்போது':'ippo','எப்பொழுது':'eppo','எங்கே':'enga','எந்த':'endha','அந்த':'andha','இந்த':'indha','அப்படி':'appadi','இப்படி':'ippadi','என்பது':'enbadhu','இருக்கிறது':'irukkudhu','இருக்கிறேன்':'irukken','இருக்கிறீர்கள்':'irukkeenga','இருக்கீங்களா':'irukkeengala','இருக்கிறார்கள்':'irukkaanga','இருக்கிறோம்':'irukkom','இல்லை':'illa','முடியும்':'mudiyum','முடியுமா':'mudiyuma','வேண்டும்':'venum','வேணும்':'venum','வேண்டாம்':'vendaam','எல்லாருக்கும்':'ellaarukkum','எல்லோரும்':'ellaarum','எல்லாரும்':'ellaarum','எல்லாம்':'ellaam','நல்லது':'nalladhu','அதுக்கு':'adhukku','அதுவும்':'adhuvum','இதுக்கு':'idhukku','அடுத்து':'aduthu','அதுக்கப்புறம்':'adhukkapparam','முதலில்':'mudhalla','கூட':'kooda','காலையில்':'kaalaiyila','செய்கிறேன்':'seiren','செய்றோம்':'seirom','பண்றோம்':'panrom','பண்றேன்':'panren','பண்ண':'panna','பண்ணுங்க':'pannunga','பண்ணிட்டு':'pannittu','பாருங்க':'paarunga','போறேன்':'poren','போகிறோம்':'porom','போரோம்':'porom','சொல்றேன்':'solren','பேசுகிறேன்':'pesuren','வருகிறேன்':'varen','வாருங்கள்':'vaanga','என்று':'endru','நீங்கதான்':'neengadhaan','ரொம்பவும்':'rombavum','அழகு':'azhagu','வாழ்க்கை':'vaazhkai','பிறகு':'piragu','போட்டு':'pottu','போடணும்':'podanum','பேருக்கு':'perukku','பேருக்குச்':'perukku','ஆயிரம்':'aayiram','அரை':'arai','அரைக்':'arai','தண்ணீர்':'thanneer','தண்ணி':'thanni','எண்ணெய்':'ennai','வெங்காயம்':'vengayam','தக்காளி':'thakkaali','பூண்டு':'poondu','மிளகு':'milagu','குழம்பு':'kuzhambu','தூள்':'thool','இஞ்சி':'inji','பச்சை':'pachai','பட்டை':'pattai','கிரேவியை':'gravy-a','கிரேவிக்கு':'gravy-ku','கிரேவில':'gravy-la','சோம்பு':'sombu','சோம்ப':'somba','மசாலா':'masala','ஏலக்காய்':'elakkai','ஏலக்கா':'elakka','கொத்தமல்லி':'kothamalli','தேங்காய்':'thengaai','அரைத்து':'araichu','போடுங்க':'podunga','கொடுத்து':'kuduthu','கொடுக்க':'kudukka','வதக்கி':'vadhakki','பச்ச':'pacha','கேட்டரிங்':'catering','கேட்டர்ஸ்':'caterers','கேட்ரஸ்':'caterers','கேட்ரிங்':'catering','ஆர்டர்':'order','போட்டோ':'photo','போட்டோகிராபி':'photography','புகைப்படம்':'pugaippadam','கேமரா':'camera','டான்ஸ்':'dance','டிஜிட்டல்':'digital','மார்க்கெட்டிங்':'marketing','பிசினஸ்':'business','ஃபோன்':'phone','போன்':'phone','லைவ்':'live','இன்ஸ்டாகிராம்':'Instagram','யூடியூப்':'YouTube','ரீல்ஸ்':'reels','ஹாய்':'Hi','ஹலோ':'Hello','வெல்கம்':'Welcome','மிஸ்':'Miss','மிஸஸ்':'Mrs','சார்':'sir','ஆயில்':'oil','ஃபர்ஸ்ட்':'first','ஃபேஸ்புக்':'Facebook','ப்ராஜெக்ட்':'project','ஆடியோ':'audio','எடிட்டிங்':'editing','கமெண்ட்':'comment','சூப்பர்':'super','செம':'sema','அருமை':'arumai','கண்டிப்பா':'kandippa','உண்மையா':'unmaiya','வாழ்த்துக்கள்':'vaazhthukkal',
@@ -680,6 +757,14 @@ function tanglish(text){
  return text.replace(/[\u0b80-\u0bff]+/gu,raw=>{
  const word=raw.normalize('NFC')
  if(phrases[word])return phrases[word]
+ const loan={'கிளையன்ட்':'client','க்ளையண்ட்':'client','ப்ராடக்ட்':'product','பிராண்ட்':'brand','பிராண்டு':'brand','டிசைன்':'design','டிசைனர்':'designer','போட்டோகிராஃபர்':'photographer','போட்டோகிராபர்':'photographer','ஃபோட்டோ':'photo','டான்சர்':'dancer','ஷூட்':'shoot','பட்ஜெட்':'budget','டீம்':'team','ஸ்டுடியோ':'studio','பேஜ்':'page','கன்டென்ட்':'content','கண்டென்ட்':'content','போஸ்ட்':'post','ரீல்':'reel','ஆன்லைன்':'online','வெப்சைட்':'website','லிங்க்':'link','லைஃப்':'life','டைம்':'time','ஆஃபர்':'offer','ஸ்டோரி':'story','ஈவென்ட்':'event','காலேஜ்':'college','கம்பெனி':'company','இன்டர்வியூ':'interview','வேலை':'velai','சொல்றேன்':'solren','பண்ணுறேன்':'pannuren','பண்றேன்':'panren','இருக்காங்க':'irukkaanga','இருக்கேன்':'irukken','எல்லாருக்கும்':'ellaarukkum','அப்படிங்கறது':'appadingaradhu','சொன்னாங்க':'sonnaanga','வரைக்கும்':'varaikkum','கண்டிப்பாக':'kandippaaga'}
+ if(loan[word])return loan[word]
+ const endings={'லிருந்து':'lirundhu','க்கு':'kku','லயும்':'layum','லேயே':'laye','கள்ல':'galla','ல':'la','வும்':'vum','தான்':'thaan','னா':'na','வுக்கு':'vukku','ோட':'oda','வோட':'voda'}
+ for(const [suffix,ending] of Object.entries(endings)){
+ if(!word.endsWith(suffix))continue
+ const root=word.slice(0,-suffix.length),known=loan[root]||phrases[root]
+ if(known)return known+'-'+ending
+ }
  let out='',prev='',dead=false
  for(let i=0;i<word.length;i++){
  const ch=word[i]
