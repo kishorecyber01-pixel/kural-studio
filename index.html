@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kural • Caption studio</title>
+<style>
+*{box-sizing:border-box}body{background:#101112;color:#faf8f4;font:15px system-ui;margin:4vw auto;padding:0 4%;max-width:1260px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #383838;padding-bottom:20px}strong{font-size:26px;letter-spacing:-1px}b,small{color:#d1ff77}h1{font-size:clamp(32px,5vw,62px);letter-spacing:-.055em;margin:32px 0 20px}main{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}section{background:#1b1c1e;border-radius:20px;padding:20px;min-width:0}input,button,select,label{background:#303236;color:white;border:0;padding:12px;border-radius:10px;font:inherit;max-width:100%}button,label,select{cursor:pointer}button:hover,label:hover{filter:brightness(1.2)}.lime{background:#cdff72;color:#151812;font-weight:700}button:disabled{opacity:.5}#stage{position:relative;margin:16px auto;background:#080809;border-radius:12px;overflow:hidden;max-width:100%}video{display:block;width:100%;max-height:52vh}#overlay{pointer-events:none;position:absolute;bottom:10%;width:92%;left:4%;text-align:center;font-weight:800;text-shadow:0 2px 4px black,-1px -1px 2px black;overflow-wrap:anywhere}p,span{color:#b7b9bf;overflow-wrap:anywhere}#list{max-height:36vh;overflow:auto;margin:16px 0}.row{margin-bottom:12px;padding:10px;background:#242528;border-radius:12px}.row input{width:87px;padding:8px}.row input:last-child{width:100%}.active{box-shadow:inset 3px 0 #cdff72}input[type=color]{padding:3px;height:38px}nav{margin:12px 0}@media(max-width:780px){main{grid-template-columns:1fr}section{padding:12px}}
+</style>
+<header><strong><b>▮▎▏</b> Kural</strong><small>● &nbsp; ON THIS DEVICE</small></header>
+<h1>Add subtitles<b>.</b></h1>
+<main><section><nav><label>＋ Choose video<input hidden type=file id=file accept="video/*"></label><span id=nameTag>Short H.264 MP4 recommended</span></nav>
+<div id=empty style="text-align:center;padding:68px 10px;background:#111214;border-radius:14px"><b style="font-size:38px">ı▮▎▉▏▮ı</b><h2>Your video goes here</h2><p>Drop it here or choose a file above.</p></div><div id=stage hidden><video id=v controls playsinline></video><div id=overlay></div></div>
+<nav><select id=mode><option value=en>Tamil → English</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Auto → Original language</option><option value=translate>Auto → English</option></select><button id=generate class=lime>Generate</button></nav>
+<p id=statusBox>Choose a clip to start. The first AI run downloads the model.</p></section>
+<section><header><strong>Captions</strong><button id=add>＋ Add at playhead</button></header>
+<p>Start and end in seconds · ▶ seeks to a line</p><nav><label>Import SRT<input type=file hidden id=load accept=".srt"></label><button id=restore hidden>Restore saved edit</button></nav><div id=list></div>
+<nav>Size <input id=size type=range min=7 max=22 value=11><input id=color type=color value="#ffffff" aria-label="Caption colour"><select id=effect><option>Full line</option><option>One word at a time</option><option>Highlight words</option></select></nav>
+<nav><button id=srt>Save SRT</button><button id=mp4 class=lime>Export video ↓</button></nav>
+<small>Preview is approximate. Word effects use estimated timing.</small></section></main>
+<script>
+const $=id=>document.getElementById(id),v=$('v'),list=$('list'),say=t=>$('statusBox').textContent=t
+let clip,key,proxy=false
+const main=document.querySelector('main')
+function remember(){
+ if(!key)return
+ try{localStorage.setItem(key,JSON.stringify([...list.children].map(r=>[r.children[1].value,r.children[2].value,r.children[4].value])))}catch{}
+}
+function populate(cues){
+ list.replaceChildren();cues.forEach(x=>row(...x));preview();remember()
+}
+function parseSrt(text){
+ const secs=t=>t.replace(',','.').split(':').reduce((n,x)=>n*60+Number(x),0)
+ const arr=text.trim().split(/\r?\n\s*\r?\n/).map(chunk=>{
+ let parts=chunk.split(/\r?\n/);if(!parts[0].includes('-->'))parts.shift()
+ let [a,b]=parts.shift().split('-->').map(t=>secs(t.trim()))
+ if(!Number.isFinite(a+b)||b<=a||!parts.length)throw Error('Check the SRT format.')
+ return [a,b,parts.join(' ')]
+ });populate(arr);say('Captions loaded. Play the video to review them.')
+}
+$('load').onchange=async e=>{try{parseSrt(await e.target.files[0].text())}catch{say('Could not read this SRT file.')}e.target.value=''}
+$('restore').onclick=()=>populate(JSON.parse(localStorage.getItem(key)))
+document.ondragover=e=>e.preventDefault()
+document.ondrop=e=>{e.preventDefault();if(!main.inert)choose(e.dataTransfer.files[0])}
+$('file').onchange=e=>choose(e.target.files[0])
+async function choose(f){
+ if(!f)return
+ if(f.size>1024**3-65536)return say('Choose a clip under 1 GB.')
+ clip=f;proxy=false;key=null;list.replaceChildren();$('stage').hidden=false;$('empty').hidden=true
+ $('restore').hidden=true
+ URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(clip);$('nameTag').textContent=clip.name;say('Generate captions or import an SRT. Edits are saved in this browser.');preview()
+ const bytes=await f.slice(0,65536).arrayBuffer()
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+ if(f!==clip)return
+ key='kural:'+hash+f.size
+ try{if(localStorage.getItem(key))$('restore').hidden=false}catch{}
+}
+v.onloadedmetadata=()=>{$('stage').style.width=Math.min(1000,innerHeight*.52*v.videoWidth/v.videoHeight)+'px';preview()}
+v.onerror=()=>say('This browser cannot play the clip. Try H.264 MP4. You can still edit and save subtitles.')
+function row(a,b,t){
+ let r=document.createElement('div');r.className='row';r.innerHTML='<button>▶</button><input type=number min=0 step=.01 aria-label=Start><input type=number min=0 step=.01 aria-label=End><button>×</button><input placeholder="Caption text">'
+ let [play,start,end,del,txt]=r.children;start.value=a;end.value=b;txt.value=t;play.onclick=()=>v.currentTime=+start.value;del.onclick=()=>{r.remove();preview();remember()};list.append(r);return txt
+}
+$('add').onclick=()=>row(v.currentTime.toFixed(2),Math.min(v.duration||Infinity,v.currentTime+2).toFixed(2),'').focus()
+function lines(render=false){
+ return [...list.children].flatMap(r=>{
+ let [,a,b,,t]=r.children,x=+a.value,y=+b.value,words=($('effect').selectedIndex===1||render&&$('effect').selectedIndex===2)?t.value.trim().split(/\s+/):[t.value.trim()]
+ return words.map((w,i)=>[x+i*(y-x)/words.length,x+(i+1)*(y-x)/words.length,w,r,i,words])
+ }).sort((a,b)=>a[0]-b[0])
+}
+function preview(){
+ let cue=lines(true).find(([a,b])=>a<=v.currentTime&&v.currentTime<b)
+ for(let r of list.children)r.classList.toggle('active',cue?.[3]===r)
+ let o=$('overlay');o.textContent=cue?.[2]||'';if(cue&&$('effect').selectedIndex===2){
+ o.replaceChildren();cue[5].forEach((w,i)=>{let el=document.createElement('span');el.textContent=w+' ';el.style.color=i===cue[4]?'#cdff72':'inherit';o.append(el)})
+ }
+ o.style.color=$('color').value;o.style.fontSize=$('size').value*v.clientHeight/288+'px'
+}
+v.ontimeupdate=window.onresize=preview;document.oninput=e=>{preview();if(list.contains(e.target))remember()}
+function clock(s){let n=Math.round(s*1000);return [Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')+','+String(n%1000).padStart(3,'0')}
+function subtitles(render=false){
+ let cues=lines(render)
+ if(!cues.length||cues.some(([a,b,t],i)=>!t||a<0||b<=a||a>=v.duration||(i&&a<cues[i-1][1]-.00001)))throw Error('Add text and check times. Lines cannot overlap.')
+ return cues.map(([a,b,t,r,index,words],i)=>[i+1,clock(a)+' --> '+clock(b),render&&$('effect').selectedIndex===2?words.map((w,j)=>j===index?'<font color="#CDFF72">'+w+'</font>':w).join(' '):t,''].join('\n')).join('\n')
+}
+function save(url,name){let a=document.createElement('a');a.href=url;a.download=name;a.click()}
+$('srt').onclick=()=>{try{save(URL.createObjectURL(new Blob([subtitles()])),'Kural.srt')}catch(e){say(e.message)}}
+let ai
+async function generate(){
+ if(!clip)return say('Choose a video first.')
+ if(list.children.length&&!confirm('Replace captions with a new AI draft if successful?'))return
+ main.inert=true
+ try{
+ say('Reading audio locally…')
+ const ctx=new AudioContext({sampleRate:16000})
+ let decoded
+ try{decoded=await ctx.decodeAudioData(await clip.arrayBuffer())}finally{await ctx.close()}
+ const samples=decoded.getChannelData(0)
+ if(!ai){
+ say('Loading Whisper Small… First download can take several minutes on Wi-Fi.')
+ const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js')
+ env.allowLocalModels=false
+ env.backends.onnx.wasm.numThreads=1
+ env.backends.onnx.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/'
+ ai=await pipeline('automatic-speech-recognition','Xenova/whisper-small',{quantized:true,progress_callback:p=>{if(p.status==='progress')say('AI download · '+p.file+' · '+Math.round(p.progress)+'%')}})
+ }
+ say('Generating captions on this device… Keep this tab open.')
+ const mode=$('mode').value
+ const result=await ai(samples,{chunk_length_s:25,stride_length_s:4,return_timestamps:true,...(['ta','en'].includes(mode)?{language:'tamil'}:{}),task:['en','translate'].includes(mode)?'translate':'transcribe'})
+ const cues=[]
+ for(const c of result.chunks||[]){
+ const a=Math.max(c.timestamp[0]||0,cues.at(-1)?.[1]||0),b=Math.min(c.timestamp[1]??decoded.duration,decoded.duration)
+ if(b>a&&c.text.trim())cues.push([a,b,c.text.trim()])
+ }
+ if(!cues.length)throw Error('No timed speech detected.')
+ populate(cues);say('Review names, slang and timing before export.')
+ }catch(e){say('AI unavailable: '+e.message+' Try Chrome on your laptop, or import SRT.')}finally{main.inert=false}
+}
+async function renderVideo(){
+ if(!clip||!v.videoWidth)return say('Choose a playable video first.')
+ let rec,stream,frame
+ try{
+ subtitles()
+ if(!window.MediaRecorder||!v.captureStream)throw Error('Use desktop Chrome for video export.')
+ main.inert=true
+ v.pause();v.currentTime=0;v.playbackRate=1;v.muted=false
+ if(v.seeking)await new Promise(resolve=>v.addEventListener('seeked',resolve,{once:true}))
+ const c=document.createElement('canvas'),g=c.getContext('2d'),scale=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight))
+ const w=c.width=2*Math.round(v.videoWidth*scale/2),h=c.height=2*Math.round(v.videoHeight*scale/2)
+ const cues=lines(true),font=h*Number($('size').value)/288,highlight=$('effect').selectedIndex===2
+ function paint(){
+ let t=v.currentTime
+ g.drawImage(v,0,0,w,h)
+ const cue=cues.find(([a,b])=>t>=a&&t<b)
+ if(cue){
+ g.font='800 '+font+'px sans-serif';g.lineJoin='round';g.lineWidth=font*.14;g.strokeStyle='black'
+ const rows=[[]],gap=g.measureText(' ').width
+ let x=0
+ ;(highlight?cue[5]:cue[2].split(/\s+/)).forEach((word,i)=>{
+ let width=Math.min(w*.92,g.measureText(word).width)
+ if(x&&x+width>w*.92){rows.push([]);x=0}
+ rows.at(-1).push({word,i,width});x+=width+gap
+ })
+ rows.forEach((row,j)=>{
+ let x=(w-row.reduce((n,o)=>n+o.width+gap,-gap))/2,y=h*.89-(rows.length-1-j)*font*1.28
+ for(const o of row){
+ g.fillStyle=highlight&&cue[4]===o.i?'#cdff72':$('color').value
+ g.strokeText(o.word,x,y,w*.92);g.fillText(o.word,x,y,w*.92);x+=o.width+gap
+ }
+ })
+ }
+ say('Recording · '+Math.floor(t/v.duration*100)+'% · Keep this tab visible.')
+ frame=requestAnimationFrame(paint)
+ }
+ paint()
+ stream=c.captureStream(30)
+ const track=v.captureStream().getAudioTracks()[0]
+ if(track)stream.addTrack(track)
+ else if(!confirm('Audio capture unavailable. Export silent video?'))throw Error('Export cancelled.')
+ const mimeType=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))
+ rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:6000000})
+ const parts=[]
+ rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+ await new Promise((resolve,reject)=>{
+ rec.onstop=resolve;rec.onerror=e=>reject(e.error);v.onended=()=>rec.stop()
+ rec.start(1000);v.play().catch(reject)
+ })
+ if(!parts.length)throw Error('No video captured.')
+ save(URL.createObjectURL(new Blob(parts,{type:mimeType})),'Kural.'+(mimeType.includes('mp4')?'mp4':'webm'))
+ say('Export complete. Check your downloads.')
+ }catch(e){say(e.message)}finally{cancelAnimationFrame(frame);v.onended=null;v.pause();if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());main.inert=false}
+}
+$('generate').onclick=generate;$('mp4').onclick=renderVideo
+</script></html>
