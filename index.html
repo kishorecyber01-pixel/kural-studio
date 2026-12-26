@@ -5,14 +5,14 @@
 <header><strong><b>▮▎▏</b> Kural</strong><small>● &nbsp; ON THIS DEVICE</small></header>
 <h1>Add subtitles<b>.</b></h1>
 <main><section><nav><label>＋ Choose video<input hidden type=file id=file accept="video/*"></label><span id=nameTag>Short H.264 MP4 recommended</span></nav>
-<div id=empty style="text-align:center;padding:68px 10px;background:#111214;border-radius:14px"><b style="font-size:38px">ı▮▎▉▏▮ı</b><h2>Your video goes here</h2><p>Drop it here or choose a file above.</p></div><div id=stage hidden><video id=v controls playsinline></video><div id=overlay></div></div>
-<nav><select id=mode><option value=en>Tamil → English</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Auto → Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small>Detailed AI</option></select><button id=generate class=lime>Generate</button></nav>
+<div id=empty style="text-align:center;padding:68px 10px;background:#111214;border-radius:14px"><b style="font-size:38px">ı▮▎▉▏▮ı</b><h2>Your video goes here</h2><p>Drop it here or choose a file above.</p></div><div id=stage hidden><video id=v controls playsinline></video><canvas id=overlay style="inset:0;width:100%;height:100%"></canvas></div>
+<nav><select id=mode><option value=en>Tamil → English</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Auto → Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select><button id=generate class=lime>Generate</button></nav>
 <p id=statusBox>Choose a clip to start. The first AI run downloads the model.</p></section>
 <section><header><strong>Captions</strong><button id=add>＋ Add at playhead</button></header>
-<p>Start and end in seconds · ▶ seeks to a line</p><nav><label>Import SRT<input type=file hidden id=load accept=".srt"></label><button id=restore hidden>Restore saved edit</button></nav><div id=list></div>
-<nav>Size <input id=size type=range min=7 max=22 value=11><input id=color type=color value="#ffffff" aria-label="Caption colour"><select id=effect><option>Full line</option><option>One word at a time</option><option>Highlight words</option></select></nav>
+<p>Start and end in seconds · ▶ plays from a line</p><nav><label>Import SRT<input type=file hidden id=load accept=".srt"></label><button id=restore hidden>Restore saved edit</button></nav><nav><button id=gaps>Check gaps</button><button id=fix>Replace words</button></nav><div id=list></div>
+<nav><select id=styleMode aria-label="Caption style"><option>Classic</option><option>Ink box</option><option>Reel pop</option></select>Height <input type=range min=25 max=84 value=78 id=height aria-label="Vertical position"></nav><nav>Size <input id=size type=range min=7 max=22 value=10><input id=color type=color value="#ffffff" aria-label="Caption colour"><select id=effect><option>Full line</option><option>One word at a time</option><option>Highlight words</option></select></nav>
 <nav><button id=srt>Save SRT</button><select id=quality aria-label="Resolution"><option value=1280>720p · Fast</option><option value=1920>1080p</option></select><button id=mp4 class=lime>Export video</button></nav>
-<small>Preview is approximate. Word effects use estimated timing.</small></section></main><aside id=bar hidden style="position:sticky;bottom:10px;background:#242528;padding:18px;border:1px solid #535653;border-radius:16px;z-index:4"><div role=status id=notice></div><progress id=meter max=100 style="width:100%;accent-color:#cdff72"></progress><button id=cancel>Cancel</button><a id=result hidden download style="background:#cdff72;color:#101112;padding:12px;border-radius:10px;font-weight:bold;line-height:3.5">Download video</a></aside>
+<small>Two lines per page · Word timing is estimated.</small></section></main><aside id=bar hidden style="position:sticky;bottom:10px;background:#242528;padding:18px;border:1px solid #535653;border-radius:16px;z-index:4"><div role=status id=notice></div><progress id=meter max=100 style="width:100%;accent-color:#cdff72"></progress><button id=cancel>Cancel</button><a id=result hidden download style="background:#cdff72;color:#101112;padding:12px;border-radius:10px;font-weight:bold;line-height:3.5">Download video</a></aside>
 <script>
 const $=id=>document.getElementById(id),v=$('v'),list=$('list'),say=t=>$('statusBox').textContent=t
 let clip,key,proxy=false
@@ -53,8 +53,8 @@ async function choose(f){
 v.onloadedmetadata=()=>{$('stage').style.width=Math.min(1000,innerHeight*.52*v.videoWidth/v.videoHeight)+'px';preview()}
 v.onerror=()=>say('This browser cannot play the clip. Try H.264 MP4. You can still edit and save subtitles.')
 function row(a,b,t){
- let r=document.createElement('div');r.className='row';r.innerHTML='<button>▶</button><input type=number min=0 step=.01 aria-label=Start><input type=number min=0 step=.01 aria-label=End><button>×</button><input placeholder="Caption text">'
- let [play,start,end,del,txt]=r.children;start.value=a;end.value=b;txt.value=t;play.onclick=()=>v.currentTime=+start.value;del.onclick=()=>{r.remove();preview();remember()};list.append(r);return txt
+ let r=document.createElement('div');r.className='row';r.innerHTML='<button>▶</button><input type=number min=0 step=.001 aria-label=Start><input type=number min=0 step=.001 aria-label=End><button>×</button><input placeholder="Caption text">'
+ let [play,start,end,del,txt]=r.children;start.value=a;end.value=b;txt.value=t;play.onclick=()=>{v.currentTime=+start.value;v.play().catch(()=>{})};del.onclick=()=>{r.remove();preview();remember()};list.append(r);return txt
 }
 $('add').onclick=()=>row(v.currentTime.toFixed(2),Math.min(v.duration||Infinity,v.currentTime+2).toFixed(2),'').focus()
 function lines(render=false){
@@ -63,15 +63,86 @@ function lines(render=false){
  return words.map((w,i)=>[x+i*(y-x)/words.length,x+(i+1)*(y-x)/words.length,w,r,i,words])
  }).sort((a,b)=>a[0]-b[0])
 }
-function preview(){
- let cue=lines(true).find(([a,b])=>a<=v.currentTime&&v.currentTime<b)
- for(let r of list.children)r.classList.toggle('active',cue?.[3]===r)
- let o=$('overlay');o.textContent=cue?.[2]||'';if(cue&&$('effect').selectedIndex===2){
- o.replaceChildren();cue[5].forEach((w,i)=>{let el=document.createElement('span');el.textContent=w+' ';el.style.color=i===cue[4]?'#cdff72':'inherit';o.append(el)})
+
+let cache=[],activeRow
+function layout(w,h){
+ const ctx=document.createElement('canvas').getContext('2d'),font=h*+$('size').value/288
+ ctx.font='800 '+font+'px sans-serif'
+ const gap=ctx.measureText(' ').width,max=w*.86,all=[]
+ for(const [start,end,text,r] of lines(false)){
+ if(!text||end<=start)continue
+ const words=text.trim().split(/\s+/),rows=[[]]
+ let x=0
+ words.forEach((word,i)=>{
+ const width=Math.min(max,ctx.measureText(word).width)
+ if(x&&x+width>max){rows.push([]);x=0}
+ rows.at(-1).push({word,i,width});x+=width+gap
+ })
+ for(let j=0;j<rows.length;j+=2){
+ const page=rows.slice(j,j+2),first=page[0][0].i,last=page.at(-1).at(-1).i+1
+ const time=i=>start+(end-start)*i/words.length
+ all.push({a:time(first),b:time(last),page,r,font,gap,start,end,n:words.length})
  }
- o.style.color=$('color').value;o.style.fontSize=$('size').value*v.clientHeight/288+'px'
+ }
+ return all
 }
-v.ontimeupdate=window.onresize=preview;document.oninput=e=>{preview();if(list.contains(e.target))remember()}
+function draw(g,w,h,t,all){
+ const cue=all.find(c=>t>=c.a&&t<c.b)
+ if(!cue)return null
+ const {a,b,page,r,font,gap,start,end,n}=cue
+ const current=Math.floor((t-start)*n/(end-start)),style=$('styleMode').selectedIndex
+ const anchor=h*+$('height').value/100
+ g.save();g.font='800 '+font+'px sans-serif';g.lineJoin='round';g.lineWidth=font*.14;g.strokeStyle='#080808'
+ if(style===2){
+ const k=Math.min(1,(t-a)*10)
+ g.translate(w/2,anchor);g.scale(.94+.06*k,.94+.06*k);g.translate(-w/2,-anchor)
+ }
+ page.forEach((row,j)=>{
+ const width=row.reduce((n,o)=>n+o.width+gap,-gap)
+ let x=(w-width)/2,y=anchor-(page.length-1-j)*font*1.28
+ if(style===1){g.fillStyle='#080808df';g.fillRect(x-font*.23,y-font,width+font*.46,font*1.3)}
+ for(const o of row){
+ g.fillStyle=$('effect').selectedIndex===2&&current===o.i?'#cdff72':$('color').value
+ g.strokeText(o.word,x,y,w*.86);g.fillText(o.word,x,y,w*.86);x+=o.width+gap
+ }
+ })
+ g.restore();return r
+}
+const canvas=$('overlay'),ctx=canvas.getContext('2d')
+function frame(t){
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+ const row=draw(ctx,canvas.width,canvas.height,t,cache)
+ if(activeRow!==row){activeRow?.classList.remove('active');row?.classList.add('active');activeRow=row}
+}
+function preview(){
+ const scale=Math.min(1,+$('quality').value/Math.max(v.videoWidth||360,v.videoHeight||640))
+ canvas.width=2*Math.round((v.videoWidth||360)*scale/2);canvas.height=2*Math.round((v.videoHeight||640)*scale/2)
+ cache=layout(canvas.width,canvas.height);frame(v.currentTime)
+}
+let raf
+function tick(){frame(v.currentTime);if(!v.paused)raf=requestAnimationFrame(tick)}
+v.onplay=()=>{cancelAnimationFrame(raf);tick()}
+v.onseeked=v.onpause=()=>frame(v.currentTime)
+window.onresize=preview
+document.oninput=e=>{preview();if(list.contains(e.target))remember()}
+$('gaps').onclick=()=>{
+ let end=0,found=[]
+ for(const [a,b] of [...lines(false),[v.duration,v.duration]]){
+ if(a-end>1.2)found.push([end,a])
+ end=Math.max(end,b)
+ }
+ const next=found.find(([a])=>a>v.currentTime+.05)||found[0]
+ if(next){v.currentTime=next[0];v.play().catch(()=>{});say(found.length+' gaps including possible silence. Review '+next.map(x=>x.toFixed(1)).join(' – ')+' seconds. Click again for next.')}
+ else say('No gaps longer than 1.2 seconds.')
+}
+$('fix').onclick=()=>{
+ const old=prompt('Word or phrase to correct, including names')
+ if(!old)return
+ const val=prompt('Replace every exact match with')
+ if(!val)return
+ for(const r of list.children){const t=r.lastElementChild;t.value=t.value.split(old).join(val)}
+ preview();remember()
+}
 function clock(s){let n=Math.round(s*1000);return [Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')+','+String(n%1000).padStart(3,'0')}
 function subtitles(render=false){
  let cues=lines(render)
@@ -94,7 +165,7 @@ async function start(task){
  if(job)return
  if(!clip)return say('Choose a video first.')
  if(task===generate&&list.children.length&&!confirm('Replace captions after generation?'))return
- const j=job={};main.inert=true;v.pause()
+ clearResult();const j=job={};main.inert=true;v.pause()
  $('bar').hidden=false;$('cancel').hidden=false;$('meter').hidden=false
  const stop=new Promise((_,reject)=>j.stop=()=>{reject(Error('Cancelled. Your captions are still here.'));j.abort?.()})
  $('cancel').onclick=j.stop
@@ -113,9 +184,58 @@ function speechWorker(){
  if(p.status==='progress')postMessage({msg:'Loading AI files · '+p.file+' · '+Math.min(99,Math.floor(p.progress||0))+'%'})
  if(p.status==='done')postMessage({msg:'Preparing AI · captions will follow'})
  }})
- postMessage({msg:'Listening to speech… Keep this page open.'})
- const result=await ai(samples,{chunk_length_s:25,stride_length_s:4,return_timestamps:true,...(['ta','en'].includes(mode)?{language:'tamil'}:{}),task:['en','translate'].includes(mode)?'translate':'transcribe'})
- postMessage({result})
+
+ const chunks=[],rate=16000
+ function clean(text){
+ const w=text.trim().split(/\s+/),out=[],norm=t=>t.toLowerCase().replace(/[,!.?]/g,'')
+ for(const token of w){
+ out.push(token)
+ for(let n=1;n<=Math.min(18,Math.floor(out.length/3));n++){
+ const last=out.slice(-n).map(norm).join(' ')
+ if(last===out.slice(-2*n,-n).map(norm).join(' ')&&last===out.slice(-3*n,-2*n).map(norm).join(' ')){
+ out.splice(-2*n);break
+ }
+ }
+ }
+ return out.join(' ')
+ }
+ let retries=0
+ async function section(start,end,retry=true){
+ const duration=(end-start)/rate
+ postMessage({msg:'Listening · '+Math.floor(start/rate)+'s of '+Math.ceil(samples.length/rate)+'s'})
+ const data=samples.slice(start,end)
+ const res=await ai(data,{return_timestamps:true,no_repeat_ngram_size:8,max_new_tokens:Math.min(220,Math.ceil(16+duration*13)),...(['ta','en'].includes(mode)?{language:'tamil'}:{}),task:['en','translate'].includes(mode)?'translate':'transcribe'})
+ const text=clean(res.text||'')
+ const parts=res.chunks||[]
+ const repeated=parts.some((c,i)=>i>0&&c.text.trim().toLowerCase()===parts[i-1].text.trim().toLowerCase())
+ const bad=repeated||!text||text.length<.8*(res.text||'').trim().length||text.split(/\s+/).length>duration*4+4||parts.some(c=>c.timestamp[0]>=duration||c.timestamp[1]!==null&&c.timestamp[1]<=c.timestamp[0])
+ if(retry&&duration>5&&bad){
+ retries++;const mid=cut(start,end,.5)
+ await section(start,mid,false);await section(mid,end,false);return
+ }
+ if(!text)return
+ const valid=parts.length&&!bad&&parts.every((c,i)=>c.timestamp[0]!=null&&(!i||c.timestamp[0]>parts[i-1].timestamp[0]))
+ const seq=valid?parts:[{timestamp:[0,duration],text}]
+ seq.forEach((c,i)=>{
+ const from=Math.max(0,c.timestamp[0]),next=seq[i+1]?.timestamp[0]??duration
+ const until=Math.min(duration,next,c.timestamp[1]??next)
+ if(until>from&&c.text.trim())chunks.push({timestamp:[start/rate+from,start/rate+until],text:clean(c.text)})
+ })
+ }
+ function cut(a,b,ratio){
+ let mid=Math.floor(a+(b-a)*ratio),best=Infinity,pos=mid
+ for(let i=mid-rate;i<mid+rate;i+=320){
+ let energy=0
+ for(let k=i-480;k<i+480;k+=4)energy+=samples[k]**2
+ if(energy<best){best=energy;pos=i}
+ }
+ return pos
+ }
+ for(let start=0;start<samples.length;){
+ const end=samples.length-start>rate*15?cut(start,start+rate*12,1):samples.length
+ await section(start,end);start=end
+ }
+ postMessage({result:{chunks,retries}})
  }catch(e){postMessage({error:e.message})}
  }
 }
@@ -125,7 +245,11 @@ async function generate(j){
  let decoded
  try{decoded=await ctx.decodeAudioData(await clip.arrayBuffer())}finally{await ctx.close()}
  if(job!==j)return
- const samples=decoded.getChannelData(0).slice()
+ const samples=new Float32Array(decoded.length)
+ for(let k=0;k<decoded.numberOfChannels;k++){
+ const channel=decoded.getChannelData(k)
+ for(let i=0;i<samples.length;i++)samples[i]+=channel[i]/decoded.numberOfChannels
+ }
  const url=URL.createObjectURL(new Blob(['('+speechWorker.toString()+')()'],{type:'text/javascript'}))
  const worker=new Worker(url);URL.revokeObjectURL(url)
  statusText('Loading AI · first use needs internet')
@@ -141,12 +265,23 @@ async function generate(j){
  if(job!==j)return
  const cues=[]
  for(const c of result.chunks||[]){
+ const previous=cues.at(-1)
+ if(previous&&Math.abs(previous[1]-c.timestamp[0])<.3&&previous[2].toLowerCase()===c.text.trim().toLowerCase()){previous[1]=Math.min(decoded.duration,c.timestamp[1]);continue}
  const a=Math.max(c.timestamp[0]||0,cues.at(-1)?.[1]||0),b=Math.min(c.timestamp[1]??decoded.duration,decoded.duration)
- if(b>a&&c.text.trim())cues.push([a,b,c.text.trim()])
+ if(b>a&&c.text.trim()){
+ const words=c.text.trim().split(/\s+/)
+ const count=Math.max(1,Math.ceil(words.length/8))
+ for(let i=0;i<count;i++){
+ const left=Math.round(i*words.length/count),right=Math.round((i+1)*words.length/count)
+ cues.push([a+(b-a)*left/words.length,a+(b-a)*right/words.length,words.slice(left,right).join(' ')])
+ }
+ }
  }
  if(!cues.length&&result.text?.trim())cues.push([0,decoded.duration,result.text.trim()])
  if(!cues.length)throw Error('No speech detected. Check the audio or import SRT.')
- populate(cues);say('Review captions before export.');statusText(cues.length+' captions ready. Review them, then click Export video.')
+ for(let i=1;i<cues.length;i++)if(cues[i][0]-cues[i-1][1]<.25)cues[i-1][1]=cues[i][0]
+ for(const item of cues){item[0]=+item[0].toFixed(3);item[1]=+item[1].toFixed(3)}
+ populate(cues.filter(x=>x[1]>x[0]));say('Review names and numbers before export.');statusText(cues.length+' captions · '+result.retries+' sections retried. Use Check gaps before exporting.')
 }
 async function renderVideo(j){
  if(!list.children.length)throw Error('No captions yet. Click Generate, import SRT or add a line before export.')
@@ -160,29 +295,10 @@ async function renderVideo(j){
  const scale=Math.min(1,Number($('quality').value)/Math.max(track.displayWidth,track.displayHeight))
  const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false})
  const w=c.width=2*Math.round(track.displayWidth*scale/2),h=c.height=2*Math.round(track.displayHeight*scale/2)
- const cues=lines(true),font=h*Number($('size').value)/288,highlight=$('effect').selectedIndex===2
+ const pages=layout(w,h)
  function process(sample){
- const t=sample.timestamp
  sample.draw(g,0,0,w,h)
- const cue=cues.find(([a,b])=>t>=a&&t<b)
- if(cue){
- g.font='800 '+font+'px sans-serif';g.lineJoin='round';g.lineWidth=font*.14;g.strokeStyle='black'
- const rows=[[]],gap=g.measureText(' ').width
- let x=0
- ;(highlight?cue[5]:cue[2].split(/\s+/)).forEach((word,i)=>{
- let width=Math.min(w*.92,g.measureText(word).width)
- if(x&&x+width>w*.92){rows.push([]);x=0}
- rows.at(-1).push({word,i,width});x+=width+gap
- })
- rows.forEach((row,j)=>{
- let x=(w-row.reduce((n,o)=>n+o.width+gap,-gap))/2,y=h*.89-(rows.length-1-j)*font*1.28
- for(const o of row){
- g.fillStyle=highlight&&cue[4]===o.i?'#cdff72':$('color').value
- g.strokeText(o.word,x,y,w*.92);g.fillText(o.word,x,y,w*.92);x+=o.width+gap
- }
- })
- }
-
+ draw(g,w,h,sample.timestamp,pages)
  return c
  }
  let error
