@@ -8,7 +8,7 @@
 @media(max-height:680px){#empty svg{max-height:68px;margin-bottom:0}#empty{gap:4px}}
 </style>
 <main>
-<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V4</span></div>
+<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V4.2</span></div>
 <div class=strip><label class=btn>＋ Video<input id=file type=file accept="video/*"></label><button id=undo title="Undo (Ctrl Z)">↶ Undo</button><button id=redo title="Redo">↷ Redo</button></div>
 <div class=strip><button id=srt>Save SRT</button><select id=quality aria-label=Resolution><option value=1280>720p · Fast</option><option value=1920>1080p</option></select><button id=mp4 class=lime>Export video ↓</button></div></header>
 <div class=workspace>
@@ -31,9 +31,9 @@
 <div class="strip controls"><button id=prev title="Previous line">❮</button><button id=play class=lime aria-label="Play or pause">▶︎</button><button id=next title="Next line">❯</button><span class=clock id=time>00:00 / 00:00</span><button id=mute aria-label="Mute or unmute">♪</button></div>
 </section>
 <section class=right><div class=pair><h2>Captions <em id=count>0</em></h2><label class=btn>Import SRT<input hidden type=file id=load accept=".srt"></label></div>
-<nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
+<nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=roman>Tamil → Tanglish</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
 <button id=generate class="lime wide">✦ Generate captions</button><label class=timehelp><input type=checkbox id=precise checked> AI word timing · slower</label><small id=help>Translations use estimated word timing. Clips over 60 seconds default to faster phrase timing.</small>
-<hr><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
+<hr><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
 <div hidden id=corrections><input class=wide placeholder="Find text" id=from><input class=wide placeholder="Correct spelling or phrase" id=to><label><input type=checkbox id=keep> Remember on this device</label><button class=wide id=apply>Replace all</button><div id=savedWords class=mini></div></div><details id=wordpanel><summary style="cursor:pointer;margin-top:12px">Word timing · seconds</summary><small>Seek to a caption to adjust each word’s start.</small><div id=words></div></details>
 <small class=timehelp>Start and end in seconds · Drag clip edges in the timeline to trim.</small><div id=list></div></section></div>
 <nav class=mob><button class=lime id=capTab>Captions</button><button id=styleTab>Style &amp; effects</button></nav><div class=timeline><div class=pair><div class="strip mini"><h2>Timeline</h2><button id=split>Split</button><button id=join>Merge next</button></div><div class=strip><small>Zoom</small><input id=zoom aria-label=Zoom type=range min=1 max=12 step=.5 value=1></div></div>
@@ -210,12 +210,13 @@ async function generate(j){
  else if(data.result)resolve(data.result)
  else statusText(data.msg,progress||undefined)
  }
- worker.postMessage({samples,preciseWords:$('precise').checked,mode:$('mode').value,model:$('model').value},[samples.buffer])
+ worker.postMessage({samples,preciseWords:$('precise').checked,mode:$('mode').value==='roman'?'ta':$('mode').value,model:$('model').value},[samples.buffer])
  })
  }finally{worker.terminate();$('finish').hidden=true;$('finish').onclick=null}
  if(job!==j)return
  const cues=[]
  for(const c of result.chunks||[]){
+ if($('mode').value==='roman')c.text=tanglish(c.text)
  for(const [from,to] of dictionary){if(c.text.includes(from)){c.text=c.text.split(from).join(to);c.times=null}}
  const previous=cues.at(-1)
  if(previous&&!c.times&&Math.abs(previous[1]-c.timestamp[0])<.3&&previous[2].toLowerCase()===c.text.trim().toLowerCase()){previous[1]=Math.min(decoded.duration,c.timestamp[1]);continue}
@@ -624,6 +625,7 @@ document.onkeydown=e=>{
 }
 function timingControl(){
  const translating=['en','translate'].includes($('mode').value)
+ $('generate').textContent=$('mode').value==='roman'?'✦ Generate Tanglish':'✦ Generate captions'
  $('precise').disabled=translating
  $('precise').parentElement.hidden=translating
  $('help').textContent=translating?'Translated words use estimated timing. Check names and quantities.':$('precise').checked?'AI word timing may be slow. Uncheck for faster phrase timing.':'Faster phrase timing · individual words are estimated.'
@@ -637,5 +639,50 @@ function tabs(on){
  $('capTab').classList.toggle('lime',!on);$('styleTab').classList.toggle('lime',on)
 }
 $('capTab').onclick=()=>tabs(false);$('styleTab').onclick=()=>tabs(true)
+
+function tanglish(text){
+ const phrases={
+ 'வணக்கம்':'Vanakkam','தமிழ்':'Tamil','தமிழில்':'Tamilil','இன்று':'indru','இன்னைக்கு':'innaikku','நாம்':'naam','நான்':'naan','நம்ம':'namma','நம்முடைய':'nammudaiya','எப்படி':'eppadi','எப்டி':'epdi','இது':'idhu','அது':'adhu','எது':'edhu','என்ன':'enna','என்னுடைய':'ennudaiya','நீங்க':'neenga','நீங்கள்':'neengal','நாங்க':'naanga','நண்பர்களே':'nanbargale','நண்பர்கள்':'nanbargal','வாங்க':'vaanga','பார்க்கலாம்':'paarkkalaam','பாக்கலாம்':'paakkalaam','பண்ணலாம்':'pannalaam','செய்ய':'seiya','செய்து':'seidhu','இருக்கு':'irukku','இருக்கீங்க':'irukkeenga','மிகவும்':'migavum','ரொம்ப':'romba','நல்லா':'nalla','நன்றி':'nandri','அனைவருக்கும்':'anaivarukkum','வந்து':'vandhu','சொல்லுங்க':'sollunga','பேசுறேன்':'pesuren','போறோம்':'porom','சாப்பாடு':'saappaadu','கொஞ்சம்':'konjam','அப்புறம்':'appuram','இப்போ':'ippo','இப்ப':'ippa','சரி':'seri','தான்':'thaan','காலை':'kaalai','சிக்கன்':'chicken','கிரேவி':'gravy','வீடியோ':'video','விடியோ':'video','லைக்':'like','ஷேர்':'share','சப்ஸ்கிரைப்':'subscribe','சேனல்':'channel','கிலோ':'kilo','கிராம்':'gram','லிட்டர்':'litre','சென்னை':'Chennai','கிஷோர்':'Kishore'
+ }
+ const vowels={'அ':'a','ஆ':'aa','இ':'i','ஈ':'ee','உ':'u','ஊ':'oo','எ':'e','ஏ':'ae','ஐ':'ai','ஒ':'o','ஓ':'o','ஔ':'au','ஃ':'h','ஂ':'m','ௐ':'om'}
+ const marks={'ா':'aa','ி':'i','ீ':'ee','ு':'u','ூ':'oo','ெ':'e','ே':'e','ை':'ai','ொ':'o','ோ':'o','ௌ':'au','்':''}
+ const base={'க':'k','ங':'ng','ச':'s','ஞ':'ny','ட':'t','ண':'n','த':'th','ந':'n','ப':'p','ம':'m','ய':'y','ர':'r','ல':'l','வ':'v','ழ':'zh','ள':'l','ற':'r','ன':'n','ஜ':'j','ஷ':'sh','ஶ':'sh','ஸ':'s','ஹ':'h'}
+ return text.replace(/[\u0b80-\u0bff]+/gu,raw=>{
+ const word=raw.normalize('NFC')
+ if(phrases[word])return phrases[word]
+ let out='',prev='',dead=false
+ for(let i=0;i<word.length;i++){
+ const ch=word[i]
+ if(!base[ch]){
+ out+=vowels[ch]??marks[ch]??(/[௦-௯]/.test(ch)?String(ch.charCodeAt(0)-0xbe6):ch)
+ prev=ch;dead=false;continue
+ }
+ let c=base[ch],m=word[i+1],sound=marks[m]??'a'
+ if(m in marks)i++
+ if(ch==='க'&&prev&&(!dead||prev==='ங')&&m!=='்')c='g'
+ if(ch==='க'&&prev==='ங'&&dead)c=''
+ if(ch==='த'&&prev&&(!dead||prev==='ந')&&m!=='்')c='dh'
+ if(ch==='த'&&word[i+1]==='த'&&m==='்')c='t'
+ if(ch==='ட'&&prev&&(!dead||prev==='ண')&&m!=='்')c='d'
+ if(ch==='ப'&&prev==='ம'&&dead)c='b'
+ if(ch==='ச'&&(m==='்'||(dead&&'சஞ'.includes(prev))))c=m==='்'?'c':'ch'
+ if(ch==='ற'&&prev==='ற'&&dead){out=out.slice(0,-1);c='tr'}
+ if(ch==='ற'&&prev==='ன'&&dead)c='dr'
+ if(ch==='ஞ'&&m==='்'&&word[i+1]==='ச')c='n'
+ if(ch==='ச'&&prev==='ஞ'&&dead)c='j'
+ out+=c+sound;prev=ch;dead=m==='்'
+ }
+ return out
+ })
+}
+$('romanize').onclick=()=>{
+ let changed=0
+ for(const r of list.children){
+ const t=r.lastChild,newText=tanglish(t.value)
+ if(t.value!==newText){t.value=newText;changed++}
+ }
+ if(changed){commit();say(changed+' lines converted to Tanglish. Undo restores Tamil.')}
+ else say('No Tamil script found. Choose Tamil → Tanglish and generate from the original audio.')
+}
 
 </script></html>
