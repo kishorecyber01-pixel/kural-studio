@@ -6,9 +6,9 @@
 .btn.lime{color:#161a0e}#empty{background:radial-gradient(ellipse at 65% 0%,#4e674d66,transparent 55%),linear-gradient(155deg,#25322f,#191d24 68%);align-content:center;justify-items:center;border:1px dashed #7c8e7499;border-radius:12px}#empty .btn{padding:11px 21px}#empty svg{width:min(165px,90%);overflow:visible;max-height:15vh;margin-bottom:12px}#empty b{font-size:clamp(16px,2vw,22px)}#empty small{color:#c5ccc7}.controls button{display:grid;place-items:center}#presets{max-height:212px}summary{font-size:13px}#presets button{height:64px}.chosen{box-shadow:inset 0 0 0 1px var(--lime)}#needle{z-index:2}.mob{display:none}#monitor{min-height:0}#statusBox{overflow-wrap:anywhere}.timehelp{display:block;margin-top:9px}#track{touch-action:pan-x}.row button,.controls button{font-family:Arial,sans-serif}.side,.right{scrollbar-color:#474a51 #191a1e}#list:empty:after{font-size:14px}#pill{color:var(--lime);font-weight:700}
 @media(max-width:840px){.mob{display:flex;order:2;padding:8px 12px;background:var(--panel)}.mob button{flex:1}body:not(.styling) .side,body.styling .right{display:none}.right{max-height:80dvh}.side{order:3}.center{min-height:335px}#empty svg{max-height:9vh}.timeline h2{font-size:13px}.timeline #zoom{width:85px}.timeline{padding:7px 10px}#presets{max-height:144px}}
 @media(max-height:680px){#empty svg{max-height:68px;margin-bottom:0}#empty{gap:4px}}
-.row input.source{width:100%;color:#d1fc71;background:#191d18;font-size:14px;padding:8px}#filters{display:flex;gap:6px;margin-bottom:8px}#filters button{padding:6px 9px;font-size:12px}#presets button[hidden]{display:none}#presets button:hover{border-color:#cdfa78}#presets button[data-id="44"]{background:#443529}#presets button[data-id="45"]{background:linear-gradient(135deg,#492338,#613718)}#presets button[data-id="46"]{background:#361833}#presets button[data-id="47"]{background:#143733}</style>
+.row input.source{width:100%;color:#d1fc71;background:#191d18;font-size:14px;padding:8px}#filters{display:flex;gap:6px;margin-bottom:8px}#filters button{padding:6px 9px;font-size:12px}#presets button[hidden]{display:none}#presets button:hover{border-color:#cdfa78}#presets button[data-id="44"]{background:#443529}#presets button[data-id="45"]{background:linear-gradient(135deg,#492338,#613718)}#presets button[data-id="46"]{background:#361833}#presets button[data-id="47"]{background:#143733}.row button.warn{color:#ffd293;background:#4a351d;width:100%;font-size:12px}</style>
 <main>
-<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V7</span></div>
+<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V8</span></div>
 <div class=strip><label class=btn>＋ Video<input id=file type=file accept="video/*"></label><button id=undo title="Undo (Ctrl Z)">↶ Undo</button><button id=redo title="Redo">↷ Redo</button></div>
 <div class=strip><button id=srt>Save SRT</button><select id=quality aria-label=Resolution><option value=1280>720p · Fast</option><option value=1920>1080p</option><option value=960>540p · Draft</option></select><button id=mp4 class=lime>Export video ↓</button></div></header>
 <div class=workspace>
@@ -31,9 +31,9 @@
 <div class="strip controls"><button id=prev title="Previous line">❮</button><button id=play class=lime aria-label="Play or pause">▶︎</button><button id=next title="Next line">❯</button><span class=clock id=time>00:00 / 00:00</span><button id=mute aria-label="Mute or unmute">♪</button></div>
 </section>
 <section class=right><div class=pair><h2>Captions <em id=count>0</em></h2><label class=btn>Import SRT<input hidden type=file id=load accept=".srt"></label></div>
-<nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=roman>Tamil → Tanglish</option><option value=mixed>Mixed Tamil + English → Tanglish</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
+<nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=roman selected>Tamil → Tanglish</option><option value=mixed>Mixed Tamil + English → Tanglish</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=indic>Tamil AI · Indic</option><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
 <button id=generate class="lime wide">✦ Generate captions</button><label class=timehelp><input type=checkbox id=precise checked> AI word timing · slower</label><label class=timehelp><input type=checkbox checked id=cleanAudio> Reduce rumble &amp; quiet noise</label><label class=timehelp><input type=checkbox checked id=recover> Retry missed speech</label><small id=help>Translations use estimated word timing. Clips over 60 seconds default to faster phrase timing.</small>
-<hr><div style="font-size:12px;color:#ccc;margin-bottom:8px">Tanglish review · Edit the green Tamil line to regenerate. Edit the lower line for final spelling.</div><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=retryGap>Retry gap</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
+<hr><div style="font-size:12px;color:#ccc;margin-bottom:8px">Tanglish review · Edit the green Tamil line to regenerate. Edit the lower line for final spelling.</div><nav class=mini><button id=add>＋ Line</button><button id=reviewNext>Review audio</button><button id=gaps>Check gaps</button><button id=retryGap>Retry gap</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
 <details><summary style="cursor:pointer;color:#d1fc71;margin:10px 0">Use my Tanglish script</summary><small>Generate first. Paste one line per caption for exact line matching, or a paragraph for estimated word placement. Keeps caption times.</small><textarea id=scriptText rows=4 style="width:100%;background:#141518;color:white;padding:8px" placeholder="Paste your correct words here"></textarea><button id=syncText>Apply script</button></details><div hidden id=corrections><input class=wide placeholder="Find text" id=from><input class=wide placeholder="Correct spelling or phrase" id=to><label><input type=checkbox id=keep> Remember on this device</label><button class=wide id=apply>Replace all</button><div id=savedWords class=mini></div></div><details id=wordpanel><summary style="cursor:pointer;margin-top:12px">Word timing · seconds</summary><small>Seek to a caption to adjust each word’s start.</small><div id=words></div></details>
 <small class=timehelp>Start and end in seconds · Drag clip edges in the timeline to trim.</small><div id=list></div></section></div>
 <nav class=mob><button class=lime id=capTab>Captions</button><button id=styleTab>Style &amp; effects</button></nav><div class=timeline><div class=pair><div class="strip mini"><h2>Timeline</h2><button id=split>Split</button><button id=join>Merge next</button></div><div class=strip><small>Zoom</small><input id=zoom aria-label=Zoom type=range min=1 max=12 step=.5 value=1></div></div>
@@ -89,8 +89,106 @@ async function start(task){
  finally{clearTimeout(timer);$('close').hidden=false;main.inert=false;job=null;$('cancel').hidden=true;$('meter').hidden=true}
 }
 function speechWorker(){
+function mel(x){
+ const T=Math.ceil(x.length/160),F=new Float32Array(80*T),r=new Float64Array(512),im=r.slice(),win=Array.from({length:400},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/399))
+ const hz=Array.from({length:82},(_,i)=>{const m=i*(15+27*Math.log(8)/Math.log(6.4))/81;return m<15?m*200/3:1000*Math.pow(6.4,(m-15)/27)})
+ const filters=hz.slice(0,80).map((l,j)=>{const a=[],c=hz[j+1],h=hz[j+2];for(let k=1;k<256;k++){const f=k*31.25;if(f>l&&f<h)a.push([k,Math.min((f-l)/(c-l),(h-f)/(h-c))*2/(h-l)])}return a})
+ for(let t=0;t<T;t++){
+ r.fill(0);im.fill(0)
+ for(let i=0;i<400;i++){
+ let n=Math.abs(t*160+i-200);if(n>=x.length)n=2*x.length-2-n
+ r[i]=(x[n]-.97*(x[n-1]||0))*win[i]
+ }
+ for(let i=1,j=0;i<512;i++){
+ let b=256;while(j&b){j^=b;b>>=1}j^=b
+ if(i<j){const z=r[i];r[i]=r[j];r[j]=z}
+ }
+ for(let l=1;l<512;l*=2)for(let j=0;j<l;j++){
+ const c=Math.cos(Math.PI*j/l),s=-Math.sin(Math.PI*j/l)
+ for(let a=j;a<512;a+=2*l){
+ const b=a+l,p=r[b]*c-im[b]*s,q=r[b]*s+im[b]*c
+ r[b]=r[a]-p;im[b]=im[a]-q;r[a]+=p;im[a]+=q
+ }
+ }
+ for(let i=0;i<257;i++)r[i]=r[i]*r[i]+im[i]*im[i]
+ filters.forEach((a,j)=>{let v=0;for(const [k,w] of a)v+=r[k]*w;F[j*T+t]=Math.log(v+2**-24)})
+ }
+ for(let i=0;i<F.length;i+=T){
+ let m=0,v=0;for(let j=i;j<i+T;j++)m+=F[j]/T
+ for(let j=i;j<i+T;j++)v+=(F[j]-m)**2
+ const sd=Math.sqrt(v/(T-1))+.00001
+ for(let j=i;j<i+T;j++)F[j]=(F[j]-m)/sd
+ }
+ return {F,T}
+}
+// AI4Bharat IndicConformer Tamil (MIT), ONNX conversion by csndhanasekar
+async function indic(samples){
+ const root='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
+ const path='https://huggingface.co/csndhanasekar/sherpa-onnx-indicconformer-ta-int8/resolve/a41ba03ed8e489eda5e108cb49099b7c9cf83e8b/model.int8.onnx'
+ const tokens=["<unk>", "்க", "்த", "ம்", "ல்", "▁ப", "ன்", "க்க", "▁க", "்ட", "▁வ", "▁ம", "த்த", "்ப", "▁அ", "ும்", "▁த", "▁ச", "ள்", "ிய", "▁இ", "ர்", "ரு", "ந்த", "ப்ப", "து", "ட்ட", "▁ந", "ில்", "▁எ", "ங்க", "ைய", "ாக", "ிற", "ின்", "டு", "▁உ", "க்கு", "ற்", "ிர", "ிக", "று", "ண்ட", "ார", "்ச", "ள்ள", "த்து", "▁மு", "ில", "▁ஆ", "ான", "ற்ற", "▁செ", "டி", "ர்க", "ார்", "லை", "▁வி", "▁ஒ", "▁என்", "ட்டு", "ந்து", "வி", "ால்", "ளை", "ப்", "ரி", "தி", "▁கு", "ிரு", "▁இரு", "வு", "▁அவ", "▁கொ", "▁போ", "ல்ல", "க்", "▁செய", "ச்ச", "ின", "▁கா", "▁அத", "த்", "ான்", "மை", "▁பெ", "▁மா", "ளு", "▁வே", "றி", "த்தில்", "▁இந்த", "▁ஒரு", "க்கும்", "னை", "ப்பு", "ையில்", "ாய", "ங்கள்", "▁தொ", "டை", "ற்க", "ர்கள்", "ம்ப", "ன்ற", "▁ஏ", "ரா", "ுவ", "ஸ்", "ண்", "ால", "ிக்க", "டிய", "னர்", "ண்டு", "▁வெ", "ாவ", "ிறது", "▁பு", "ாத", "கள்", "மாக", "ாள", "▁கூ", "மி", "ச்", "ன்ன", "றை", "வே", "்கள்", "▁உள்ள", "கு", "ப்பட்ட", "ாம்", "▁என", "▁மற்ற", "ற்ப", "ங்கள", "▁தெ", "ழு", "▁பிர", "▁பொ", "த்தை", "ரிய", "டுத்த", "மான", "▁பா", "▁தே", "▁நட", "ரை", "ளுக்கு", "வும்", "ையும்", "▁இத", "ரச", "ட்ச", "திய", "்த்த", "ின்ற", "▁மற்றும்", "ிட", "ாம", "கள", "▁நீ", "ரும்", "வர்", "▁மே", "வை", "▁வா", "ற்று", "▁நா", "வத", "▁வழ", "மு", "ண்டும்", "டும்", "▁ஜ", "வில்", "▁ர", "டன்", "▁செய்", "ண்ண", "▁சு", "ன்று", "▁தொட", "ர்கள", "▁வரு", "▁அரச", "னால்", "்", "▁", "க", "ு", "த", "ி", "ப", "ர", "ம", "ட", "ா", "வ", "ல", "ன", "ை", "ள", "ய", "ற", "ச", "ந", "அ", "ே", "ண", "இ", "ெ", "ோ", "எ", "ங", "ொ", "ழ", "உ", "ீ", "ூ", "ஆ", "ஒ", "ஸ", "ஜ", "ஏ", "ஷ", "ஞ", "ஊ", "ஹ", "ஓ", "ஐ", "ஈ", "ஃ", "ௌ", "ஶ", "ஔ", "ஂ", "௧", "௦", "௨", "௭", "௫", "௩", "௮", "௬", "௪", "௯", "ௐ", "ௗ", "஑", "஀", "஛", "஢", "஦", "<blk>"]
+ postMessage({msg:'Tamil AI · first download about 150 MB. Audio stays on this device.'})
+ importScripts(root+'ort.wasm.min.js')
+ ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=root
+ const cache=await self.caches?.open('kural-ta-v1').catch(()=>null)
+ let res=await cache?.match(path)
+ if(!res){
+ res=await fetch(path)
+ if(!res.ok)throw Error('Tamil model unavailable. Retry or choose Detailed AI.')
+ }
+ const buf=await res.arrayBuffer()
+ if(buf.byteLength!==137563718){await cache?.delete(path);throw Error('Incomplete model download. Please retry.')}
+ if(cache&&!res.headers.has('x-kural'))await cache.put(path,new Response(buf,{headers:{'x-kural':'1'}})).catch(()=>{})
+ postMessage({msg:'Preparing Tamil speech model…'})
+ const session=await ort.InferenceSession.create(buf,{executionProviders:['wasm']})
+ const chunks=[],rate=16000,total=samples.length
+ for(let start=0;start<total;){
+ let end=total
+ if(total-start>rate*26){
+ let low=Infinity
+ for(let i=start+rate*20;i<start+rate*24;i+=320){
+ let e=0;for(let k=i-640;k<i+640;k+=4)e+=samples[k]**2
+ if(e<low){low=e;end=i}
+ }
+ }
+ if(end-start<1600)break
+ const {F,T}=mel(samples.subarray(start,end))
+ const {logprobs}=await session.run({audio_signal:new ort.Tensor('float32',F,[1,80,T]),length:new ort.Tensor('int64',BigInt64Array.of(BigInt(T)),[1])})
+ const words=[]
+ let last=-1,word=null
+ for(let i=0;i<logprobs.dims[1];i++){
+ const a=logprobs.data.subarray(i*257,i*257+257)
+ let id=0;for(let j=1;j<257;j++)if(a[j]>a[id])id=j
+ const prev=last;last=id
+ if(id===256||id===0||id===prev)continue
+ const token=tokens[id],at=start/rate+i*.04
+ if(!word||token.startsWith('▁')||at-word.end>.36){
+ if(word?.text)words.push(word)
+ word={text:'',start:Math.max(start/rate,at-.1),low:0,n:0}
+ }
+ word.text+=token.replace(/▁/g,'');word.end=at+.14;word.n++
+ if(a[id]<-.65)word.low++
+ }
+ if(word?.text)words.push(word)
+ let group=[]
+ function flush(next){
+ if(!group.length)return
+ const a=group[0].start,b=Math.min(end/rate,next,group.at(-1).end+.1)
+ if(b>a)chunks.push({timestamp:[a,b],text:group.map(w=>w.text).join(' '),times:group.map(w=>w.start),review:group.some(w=>w.low/w.n>=.34||/^[ா-்]/u.test(w.text)||w.text.length===1)})
+ group=[]
+ }
+ for(const w of words){
+ if(group.length&&(group.length>=5||w.start-group.at(-1).end>.19||w.start-group[0].start>1.85))flush(w.start)
+ group.push(w)
+ }
+ flush(end/rate);start=end
+ postMessage({partial:{chunks,retries:0},seconds:end/rate,total:total/rate})
+ }
+ postMessage({result:{chunks,retries:0}})
+}
+
  self.onmessage=async({data:{samples,mode,model,preciseWords,mixed,denoise,recover}})=>{
  try{
+ if(model==='indic')return await indic(samples)
  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js')
  env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
  env.backends.onnx.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/'
@@ -248,7 +346,7 @@ async function generate(j,range=null){
  const a=Math.max(c.timestamp[0]||0,cues.at(-1)?.[1]||0),b=Math.min(c.timestamp[1]??duration,duration)
  if(b>a&&c.text.trim()){
  const words=c.text.trim().split(/\s+/)
- if(c.times&&c.times.length===words.length){cues.push([a,b,c.text.trim(),c.times]);continue}
+ if(c.times&&c.times.length===words.length){cues.push([a,b,c.text.trim(),c.times,null,c.review]);continue}
  const count=Math.max(1,Math.ceil(words.length/6))
  for(let i=0;i<count;i++){
  const left=Math.round(i*words.length/count),right=Math.round((i+1)*words.length/count)
@@ -279,7 +377,16 @@ async function generate(j,range=null){
  }
  item[0]=+item[0].toFixed(3);item[1]=+item[1].toFixed(3)}
  if(range){
- const combined=lines().map(([a,b,t,r])=>[a,b,t,r.times,r.source])
+ if(range[2]){
+ const target=range[2],newText=cues.map(c=>c[2]).join(' ')
+ if(confirm('Current: '+target.lastChild.value+'\nNew: '+newText+'\n\nUse this replacement?')){
+ detach(target);target.lastChild.value=newText;target.times=null
+ if(cues.every(c=>c[4]))attach(target,cues.map(c=>c[4]).join(' '))
+ commit();statusText('Line updated. Check the new wording.')
+ }else statusText('Original line kept.')
+ return
+ }
+ const combined=lines().map(([a,b,t,r])=>[a,b,t,r.times,r.source,r.review])
  for(const c of cues){
  c[0]=Math.max(shift,+(shift+c[0]).toFixed(3));c[1]=Math.min(range[1],+(shift+c[1]).toFixed(3))
  if(c[3])c[3]=c[3].map(n=>n+shift)
@@ -287,9 +394,10 @@ async function generate(j,range=null){
  }
  populate(combined.sort((a,b)=>a[0]-b[0]));statusText('Gap retried. Check the new words or use Undo.');return
  }
- populate(cues.filter(x=>x[1]>x[0]));say('Review names and numbers before export.');statusText((result.stopped?'Partial draft · ':'')+cues.length+' captions · '+result.retries+' sections retried. Use Check gaps before exporting.')
+ const flagged=cues.filter(x=>x[5]).length;populate(cues.filter(x=>x[1]>x[0]));if(flagged){statusText(cues.length+' captions · '+flagged+' to check. Use Review audio before exporting.');say('Amber lines may contain incorrect words.');return}say('Review names and numbers before export.');statusText((result.stopped?'Partial draft · ':'')+cues.length+' captions · '+result.retries+' sections retried. Use Check gaps before exporting.')
 }
 async function renderVideo(j){
+ if(lines().some(x=>x[3].review)&&!confirm('Some words may be incorrect. Export anyway? Cancel to review amber lines.')){statusText('Choose Review audio to check flagged lines.');return}
  if(!list.children.length)throw Error('No captions yet. Click Generate, import SRT or add a line before export.')
  subtitles()
  statusText('Preparing video…')
@@ -339,7 +447,7 @@ const canvas=$('overlay'),ctx=canvas.getContext('2d'),num=x=>Math.round(x*1000)/
 let offset=.5,cache=[],activeRow=null,peaks=[],undo=[],redo=[],current='',loading=false,raf,template=0
 const fields=['quality','font','motion','color','accent','height','size','effect','caps','box','keywords','emoji']
 function state(){
- return JSON.stringify({rows:[...list.children].map(r=>[r.children[1].value,r.children[2].value,r.lastChild.value,r.times,r.source]),settings:fields.map(k=>$(k).type==='checkbox'?$(k).checked:$(k).value),offset,template})
+ return JSON.stringify({rows:[...list.children].map(r=>[r.children[1].value,r.children[2].value,r.lastChild.value,r.times,r.source,r.review]),settings:fields.map(k=>$(k).type==='checkbox'?$(k).checked:$(k).value),offset,template})
 }
 function refreshHistory(){
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
@@ -446,7 +554,7 @@ function correct(text,pairs=dictionary){
  }
  return text
 }
-function convert(t){return correct(tanglish(correct(t)))}
+function convert(t){return correct(tanglish(correct(t))).replace(/ (kku|la|oda|ku)(?= |$)/gi,(_,a)=>a==='kku'?'-ku':'-'+a).replace(/-la-la\b/gi,'-la')}
 function attach(r,source){
  const txt=r.lastChild
  let field=r.querySelector('.source')
@@ -461,11 +569,22 @@ function attach(r,source){
  txt.setAttribute('aria-label','Final caption')
 }
 function detach(r){r.querySelector('.source')?.remove();r.source=null}
-function row(a,b,t,times=null,source=null){
+function retryLine(r){start(j=>generate(j,[+r.children[1].value,+r.children[2].value,r]))}
+function row(a,b,t,times=null,source=null,review=false){
 
  const r=document.createElement('div');r.className='row';r.innerHTML='<button title="Play from here">▶︎</button><input type=number min=0 step=.001 aria-label=Start><input type=number min=0 step=.001 aria-label=End><button title="Delete line">×</button><input placeholder="Caption text">'
  const [play,start,end,del,txt]=r.children;start.value=a;end.value=b;txt.value=t;r.times=times
  if(source!=null)attach(r,source)
+ if(review){
+ r.review=true
+ const b=document.createElement('button');b.className='warn';b.textContent='Check audio · mark reviewed'
+ const alt=document.createElement('button');alt.textContent='Retry this line';alt.className='warn'
+ alt.title='Choose a different AI or language above, then compare both versions'
+ alt.onclick=()=>retryLine(r)
+ b.onclick=()=>{r.review=false;b.remove();alt.remove();commit()}
+ txt.before(alt)
+ txt.before(b)
+ }
  play.onclick=()=>{v.currentTime=+start.value;v.play().catch(()=>{})}
  del.onclick=()=>{r.remove();commit()}
  txt.onfocus=()=>{if(clip&&v.paused&&(+start.value>v.currentTime||+end.value<=v.currentTime))v.currentTime=+start.value}
@@ -547,6 +666,13 @@ $('apply').onclick=()=>{
  }
  if($('keep').checked){dictionary=dictionary.filter(d=>d[0]!==from);dictionary.push([from,to]);dictionaryView()}
  commit();say(changed+' lines corrected.'+($('keep').checked?' Saved for future AI captions.':''))
+}
+$('reviewNext').onclick=()=>{
+ const flagged=lines().filter(x=>x[3].review)
+ const next=flagged.find(x=>x[0]>v.currentTime+.05)||flagged[0]
+ if(!next)return say('No flagged lines. Other words may still need corrections.')
+ next[3].scrollIntoView({block:'nearest'});v.currentTime=next[0];v.play().catch(()=>{})
+ say(flagged.length+' flagged lines. Check the spelling, then mark reviewed.')
 }
 function findGaps(){
  let end=0,found=[]
@@ -792,11 +918,22 @@ document.onkeydown=e=>{
 function timingControl(){
  const translating=['en','translate'].includes($('mode').value)
  $('generate').textContent=['mixed','roman'].includes($('mode').value)?'✦ Generate Tanglish':'✦ Generate captions'
+ const tamil=['ta','roman'].includes($('mode').value)
+ $('model').options[0].disabled=!tamil
+ if(!tamil&&$('model').value==='indic')$('model').value='small'
+ const indic=$('model').value==='indic'
+ for(const k of ['cleanAudio','recover'])$(k).parentElement.hidden=indic
+ if(indic){
+ $('precise').parentElement.hidden=true
+ $('help').textContent='AI4Bharat Tamil · automatic word timing · ~150 MB first use. For English-heavy clips use Mixed. Check amber lines and names.'
+ return
+ }
  $('precise').disabled=translating
  $('precise').parentElement.hidden=translating
  $('help').textContent=translating?'Translated words use estimated timing. Check names and quantities.':$('precise').checked?'AI word timing may be slow. Uncheck for faster phrase timing.':'Faster phrase timing · individual words are estimated.'
 }
-$('mode').onchange=$('precise').onchange=timingControl
+$('mode').onchange=()=>{$('model').value=['roman','ta'].includes($('mode').value)?'indic':'small';timingControl()}
+$('model').value='indic';$('model').onchange=$('precise').onchange=timingControl
 v.addEventListener('loadedmetadata',timingControl);timingControl()
 canvas.hidden=true;fit();preview();current=state();refreshHistory()
 
@@ -833,7 +970,7 @@ function tanglish(text){
  return text.replace(/[\u0b80-\u0bff]+/gu,raw=>{
  const word=raw.normalize('NFC')
  if(phrases[word])return phrases[word]
- const loan={'கிளையன்ட்':'client','க்ளையண்ட்':'client','ப்ராடக்ட்':'product','பிராண்ட்':'brand','பிராண்டு':'brand','டிசைன்':'design','டிசைனர்':'designer','போட்டோகிராஃபர்':'photographer','போட்டோகிராபர்':'photographer','ஃபோட்டோ':'photo','டான்சர்':'dancer','ஷூட்':'shoot','பட்ஜெட்':'budget','டீம்':'team','ஸ்டுடியோ':'studio','பேஜ்':'page','கன்டென்ட்':'content','கண்டென்ட்':'content','போஸ்ட்':'post','ரீல்':'reel','ஆன்லைன்':'online','வெப்சைட்':'website','லிங்க்':'link','லைஃப்':'life','டைம்':'time','ஆஃபர்':'offer','ஸ்டோரி':'story','ஈவென்ட்':'event','காலேஜ்':'college','கம்பெனி':'company','இன்டர்வியூ':'interview','வேலை':'velai','சொல்றேன்':'solren','பண்ணுறேன்':'pannuren','பண்றேன்':'panren','இருக்காங்க':'irukkaanga','இருக்கேன்':'irukken','எல்லாருக்கும்':'ellaarukkum','அப்படிங்கறது':'appadingaradhu','சொன்னாங்க':'sonnaanga','வரைக்கும்':'varaikkum','கண்டிப்பாக':'kandippaaga'}
+ const loan={'சான்னேல':'channel-la','சான்னெல':'channel','சேனல்ல':'channel-la','சானல்':'channel','சேனல்லே':'channel-la','பேசறே':'pesare','கூடதான்':'koodathaan','பத்தி':'pathi','நிறைய':'neraya','செய்தியா':'seidhiyaa','வருது':'varudhu','ஜிம்':'gym','ஜிம்முக்கு':'gym-ku','போறீங்களா':'poreengala','நாலஞ்சு':'naalanju','பண்ணிட்டீங்களாம்':'pannitteengalaam','நீங்கதான்':'neengathaan','நடத்துறது':'nadathuradhu','பேசிட்டோம்':'pesittom','பேசுகிறேன்':'pesugiren','போகிறோம்':'pogirom','மிஸ்ஸஸ்':'Mrs','இனைக்கு':'innaikku','ஸோ':'so','ஃபர்ஸ்ட்டு':'first','கிரேவியை':'gravy-a','மொபைல்':'mobile','டூ':'to','பிரைஸ்':'price','வாட்ஸ்அப்':'WhatsApp','மெசேஜ்':'message','இப்பல்லாம்':'ippallaam','கிளையன்ட்':'client','க்ளையண்ட்':'client','ப்ராடக்ட்':'product','பிராண்ட்':'brand','பிராண்டு':'brand','டிசைன்':'design','டிசைனர்':'designer','போட்டோகிராஃபர்':'photographer','போட்டோகிராபர்':'photographer','ஃபோட்டோ':'photo','டான்சர்':'dancer','ஷூட்':'shoot','பட்ஜெட்':'budget','டீம்':'team','ஸ்டுடியோ':'studio','பேஜ்':'page','கன்டென்ட்':'content','கண்டென்ட்':'content','போஸ்ட்':'post','ரீல்':'reel','ஆன்லைன்':'online','வெப்சைட்':'website','லிங்க்':'link','லைஃப்':'life','டைம்':'time','ஆஃபர்':'offer','ஸ்டோரி':'story','ஈவென்ட்':'event','காலேஜ்':'college','கம்பெனி':'company','இன்டர்வியூ':'interview','வேலை':'velai','சொல்றேன்':'solren','பண்ணுறேன்':'pannuren','பண்றேன்':'panren','இருக்காங்க':'irukkaanga','இருக்கேன்':'irukken','எல்லாருக்கும்':'ellaarukkum','அப்படிங்கறது':'appadingaradhu','சொன்னாங்க':'sonnaanga','வரைக்கும்':'varaikkum','கண்டிப்பாக':'kandippaaga'}
  if(loan[word])return loan[word]
  const endings={'லிருந்து':'lirundhu','க்கு':'kku','லயும்':'layum','லேயே':'laye','கள்ல':'galla','ல':'la','வும்':'vum','தான்':'thaan','னா':'na','வுக்கு':'vukku','ோட':'oda','வோட':'voda'}
  for(const [suffix,ending] of Object.entries(endings)){
