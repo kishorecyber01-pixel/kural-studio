@@ -32,13 +32,13 @@
 </section>
 <section class=right><div class=pair><h2>Captions <em id=count>0</em></h2><label class=btn>Import SRT<input hidden type=file id=load accept=".srt"></label></div>
 <nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
-<button id=generate class="lime wide">✦ Generate captions</button><small id=help>Original speech uses AI word timing when available. Translated words use estimated timing.</small>
+<button id=generate class="lime wide">✦ Generate captions</button><label class=timehelp><input type=checkbox id=precise checked> AI word timing · slower</label><small id=help>Translations use estimated word timing. Clips over 60 seconds default to faster phrase timing.</small>
 <hr><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
 <div hidden id=corrections><input class=wide placeholder="Find text" id=from><input class=wide placeholder="Correct spelling or phrase" id=to><label><input type=checkbox id=keep> Remember on this device</label><button class=wide id=apply>Replace all</button><div id=savedWords class=mini></div></div><details id=wordpanel><summary style="cursor:pointer;margin-top:12px">Word timing · seconds</summary><small>Seek to a caption to adjust each word’s start.</small><div id=words></div></details>
 <small class=timehelp>Start and end in seconds · Drag clip edges in the timeline to trim.</small><div id=list></div></section></div>
 <nav class=mob><button class=lime id=capTab>Captions</button><button id=styleTab>Style &amp; effects</button></nav><div class=timeline><div class=pair><div class="strip mini"><h2>Timeline</h2><button id=split>Split</button><button id=join>Merge next</button></div><div class=strip><small>Zoom</small><input id=zoom aria-label=Zoom type=range min=1 max=12 step=.5 value=1></div></div>
 <div id=rail><div id=track><canvas id=wave></canvas><div id=needle></div></div></div><small id=statusBox role=status>Choose a video to start. Your media stays on this device.</small></div></main>
-<aside id=bar hidden><button id=close>×</button><b>Kural Studio</b><div id=notice role=status></div><progress id=meter max=100></progress><button id=cancel>Cancel</button><a id=result hidden download>Download</a></aside>
+<aside id=bar hidden><button id=close>×</button><b>Kural Studio</b><div id=notice role=status></div><progress id=meter max=100></progress><button id=cancel>Cancel</button> <button id=finish hidden>Keep captions so far</button><a id=result hidden download>Download</a></aside>
 <script>
 const $=id=>document.getElementById(id),v=$('v'),list=$('list'),say=t=>$('statusBox').textContent=t
 let clip,key,proxy=false
@@ -89,7 +89,7 @@ async function start(task){
  finally{clearTimeout(timer);$('close').hidden=false;main.inert=false;job=null;$('cancel').hidden=true;$('meter').hidden=true}
 }
 function speechWorker(){
- self.onmessage=async({data:{samples,mode,model}})=>{
+ self.onmessage=async({data:{samples,mode,model,preciseWords}})=>{
  try{
  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js')
  env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
@@ -122,7 +122,7 @@ function speechWorker(){
  for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]))
  if(peak<.003)return
  if(peak<.45){const boost=Math.min(5,.75/peak);for(let i=0;i<data.length;i++)data[i]*=boost}
- const timed=['auto','ta'].includes(mode)
+ const timed=preciseWords&&['auto','ta'].includes(mode)
  let precise=timed
  const infer=stamp=>ai(data,{return_timestamps:stamp,no_repeat_ngram_size:8,max_new_tokens:Math.min(220,Math.ceil(16+duration*13)),...(['ta','en'].includes(mode)?{language:'tamil'}:{}),task:['en','translate'].includes(mode)?'translate':'transcribe'})
  let res
@@ -173,6 +173,7 @@ function speechWorker(){
  for(let start=0;start<samples.length;){
  const end=samples.length-start>rate*15?cut(start,start+rate*12,1):samples.length
  await section(start,end);start=end
+ if(chunks.length)postMessage({partial:{chunks,retries},seconds:end/rate,total:samples.length/rate})
  }
  postMessage({result:{chunks,retries}})
  }catch(e){postMessage({error:e.message})}
@@ -197,10 +198,21 @@ async function generate(j){
  result=await new Promise((resolve,reject)=>{
  j.abort=()=>reject(Error('Cancelled'))
  worker.onerror=e=>reject(Error(e.message||'AI could not start. Try importing SRT.'))
- worker.onmessage=({data})=>data.error?reject(Error(data.error)):data.result?resolve(data.result):statusText(data.msg)
- worker.postMessage({samples,mode:$('mode').value,model:$('model').value},[samples.buffer])
+ let progress=0
+ worker.onmessage=({data})=>{
+ if(job!==j)return
+ if(data.partial){
+ progress=100*data.seconds/data.total
+ $('finish').hidden=false
+ $('finish').onclick=()=>resolve({...data.partial,stopped:true})
+ statusText(Math.round(data.seconds)+' seconds processed · '+data.partial.chunks.length+' phrases',progress)
+ }else if(data.error)reject(Error(data.error))
+ else if(data.result)resolve(data.result)
+ else statusText(data.msg,progress||undefined)
+ }
+ worker.postMessage({samples,preciseWords:$('precise').checked,mode:$('mode').value,model:$('model').value},[samples.buffer])
  })
- }finally{worker.terminate()}
+ }finally{worker.terminate();$('finish').hidden=true;$('finish').onclick=null}
  if(job!==j)return
  const cues=[]
  for(const c of result.chunks||[]){
@@ -222,7 +234,7 @@ async function generate(j){
  if(!cues.length)throw Error('No speech detected. Check the audio or import SRT.')
  for(let i=1;i<cues.length;i++)if(cues[i][0]-cues[i-1][1]<.25)cues[i-1][1]=cues[i][0]
  for(const item of cues){item[0]=+item[0].toFixed(3);item[1]=+item[1].toFixed(3)}
- populate(cues.filter(x=>x[1]>x[0]));say('Review names and numbers before export.');statusText(cues.length+' captions · '+result.retries+' sections retried. Use Check gaps before exporting.')
+ populate(cues.filter(x=>x[1]>x[0]));say('Review names and numbers before export.');statusText((result.stopped?'Partial draft · ':'')+cues.length+' captions · '+result.retries+' sections retried. Use Check gaps before exporting.')
 }
 async function renderVideo(j){
  if(!list.children.length)throw Error('No captions yet. Click Generate, import SRT or add a line before export.')
@@ -350,7 +362,7 @@ async function choose(f){
  }catch{}finally{ac?.close()}
  }
 }
-v.onloadedmetadata=()=>{$('ratio').textContent=v.videoWidth+' × '+v.videoHeight;fit();preview()}
+v.onloadedmetadata=()=>{$("precise").checked=v.duration<=60;$('ratio').textContent=v.videoWidth+' × '+v.videoHeight;fit();preview()}
 v.onerror=()=>say('This browser cannot preview this clip. Try H.264 MP4.')
 function row(a,b,t,times=null){
  const r=document.createElement('div');r.className='row';r.innerHTML='<button title="Play from here">▶︎</button><input type=number min=0 step=.001 aria-label=Start><input type=number min=0 step=.001 aria-label=End><button title="Delete line">×</button><input placeholder="Caption text">'
@@ -610,6 +622,14 @@ document.onkeydown=e=>{
  if(e.code==='Space'){e.preventDefault();$('play').click()}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
 }
+function timingControl(){
+ const translating=['en','translate'].includes($('mode').value)
+ $('precise').disabled=translating
+ $('precise').parentElement.hidden=translating
+ $('help').textContent=translating?'Translated words use estimated timing. Check names and quantities.':$('precise').checked?'AI word timing may be slow. Uncheck for faster phrase timing.':'Faster phrase timing · individual words are estimated.'
+}
+$('mode').onchange=$('precise').onchange=timingControl
+v.addEventListener('loadedmetadata',timingControl);timingControl()
 canvas.hidden=true;fit();preview();current=state();refreshHistory()
 
 function tabs(on){
