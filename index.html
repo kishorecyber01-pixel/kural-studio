@@ -6,13 +6,13 @@
 <h1>Add subtitles<b>.</b></h1>
 <main><section><nav><label>＋ Choose video<input hidden type=file id=file accept="video/*"></label><span id=nameTag>Short H.264 MP4 recommended</span></nav>
 <div id=empty style="text-align:center;padding:68px 10px;background:#111214;border-radius:14px"><b style="font-size:38px">ı▮▎▉▏▮ı</b><h2>Your video goes here</h2><p>Drop it here or choose a file above.</p></div><div id=stage hidden><video id=v controls playsinline></video><div id=overlay></div></div>
-<nav><select id=mode><option value=en>Tamil → English</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Auto → Original language</option><option value=translate>Auto → English</option></select><button id=generate class=lime>Generate</button></nav>
+<nav><select id=mode><option value=en>Tamil → English</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Auto → Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small>Detailed AI</option></select><button id=generate class=lime>Generate</button></nav>
 <p id=statusBox>Choose a clip to start. The first AI run downloads the model.</p></section>
 <section><header><strong>Captions</strong><button id=add>＋ Add at playhead</button></header>
 <p>Start and end in seconds · ▶ seeks to a line</p><nav><label>Import SRT<input type=file hidden id=load accept=".srt"></label><button id=restore hidden>Restore saved edit</button></nav><div id=list></div>
 <nav>Size <input id=size type=range min=7 max=22 value=11><input id=color type=color value="#ffffff" aria-label="Caption colour"><select id=effect><option>Full line</option><option>One word at a time</option><option>Highlight words</option></select></nav>
-<nav><button id=srt>Save SRT</button><button id=mp4 class=lime>Export video ↓</button></nav>
-<small>Preview is approximate. Word effects use estimated timing.</small></section></main>
+<nav><button id=srt>Save SRT</button><select id=quality aria-label="Resolution"><option value=1280>720p · Fast</option><option value=1920>1080p</option></select><button id=mp4 class=lime>Export video</button></nav>
+<small>Preview is approximate. Word effects use estimated timing.</small></section></main><aside id=bar hidden style="position:sticky;bottom:10px;background:#242528;padding:18px;border:1px solid #535653;border-radius:16px;z-index:4"><div role=status id=notice></div><progress id=meter max=100 style="width:100%;accent-color:#cdff72"></progress><button id=cancel>Cancel</button><a id=result hidden download style="background:#cdff72;color:#101112;padding:12px;border-radius:10px;font-weight:bold;line-height:3.5">Download video</a></aside>
 <script>
 const $=id=>document.getElementById(id),v=$('v'),list=$('list'),say=t=>$('statusBox').textContent=t
 let clip,key,proxy=false
@@ -41,7 +41,7 @@ $('file').onchange=e=>choose(e.target.files[0])
 async function choose(f){
  if(!f)return
  if(f.size>1024**3-65536)return say('Choose a clip under 1 GB.')
- clip=f;proxy=false;key=null;list.replaceChildren();$('stage').hidden=false;$('empty').hidden=true
+ clearResult();clip=f;proxy=false;key=null;list.replaceChildren();$('stage').hidden=false;$('empty').hidden=true
  $('restore').hidden=true
  URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(clip);$('nameTag').textContent=clip.name;say('Generate captions or import an SRT. Edits are saved in this browser.');preview()
  const bytes=await f.slice(0,65536).arrayBuffer()
@@ -80,52 +80,90 @@ function subtitles(render=false){
 }
 function save(url,name){let a=document.createElement('a');a.href=url;a.download=name;a.click()}
 $('srt').onclick=()=>{try{save(URL.createObjectURL(new Blob([subtitles()])),'Kural.srt')}catch(e){say(e.message)}}
-let ai
-async function generate(){
+
+let job=null
+function clearResult(){
+ if($('result').hasAttribute('href'))URL.revokeObjectURL($('result').href)
+ $('result').removeAttribute('href');$('result').hidden=true;$('bar').hidden=true
+}
+function statusText(msg,p){
+ $('notice').textContent=msg
+ if(p==null)$('meter').removeAttribute('value');else $('meter').value=p
+}
+async function start(task){
+ if(job)return
  if(!clip)return say('Choose a video first.')
- if(list.children.length&&!confirm('Replace captions with a new AI draft if successful?'))return
- main.inert=true
+ if(task===generate&&list.children.length&&!confirm('Replace captions after generation?'))return
+ const j=job={};main.inert=true;v.pause()
+ $('bar').hidden=false;$('cancel').hidden=false;$('meter').hidden=false
+ const stop=new Promise((_,reject)=>j.stop=()=>{reject(Error('Cancelled. Your captions are still here.'));j.abort?.()})
+ $('cancel').onclick=j.stop
+ const timer=setTimeout(j.stop,20*60*1000)
+ try{await Promise.race([task(j),stop])}
+ catch(e){statusText(e.message||'Processing failed. Try again.');say($('notice').textContent)}
+ finally{clearTimeout(timer);main.inert=false;job=null;$('cancel').hidden=true;$('meter').hidden=true}
+}
+function speechWorker(){
+ self.onmessage=async({data:{samples,mode,model}})=>{
  try{
- say('Reading audio locally…')
+ const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js')
+ env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
+ env.backends.onnx.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/'
+ const ai=await pipeline('automatic-speech-recognition','Xenova/whisper-'+model,{quantized:true,progress_callback:p=>{
+ if(p.status==='progress')postMessage({msg:'Loading AI files · '+p.file+' · '+Math.min(99,Math.floor(p.progress||0))+'%'})
+ if(p.status==='done')postMessage({msg:'Preparing AI · captions will follow'})
+ }})
+ postMessage({msg:'Listening to speech… Keep this page open.'})
+ const result=await ai(samples,{chunk_length_s:25,stride_length_s:4,return_timestamps:true,...(['ta','en'].includes(mode)?{language:'tamil'}:{}),task:['en','translate'].includes(mode)?'translate':'transcribe'})
+ postMessage({result})
+ }catch(e){postMessage({error:e.message})}
+ }
+}
+async function generate(j){
+ statusText('Reading audio…')
  const ctx=new AudioContext({sampleRate:16000})
  let decoded
  try{decoded=await ctx.decodeAudioData(await clip.arrayBuffer())}finally{await ctx.close()}
- const samples=decoded.getChannelData(0)
- if(!ai){
- say('Loading Whisper Small… First download can take several minutes on Wi-Fi.')
- const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js')
- env.allowLocalModels=false
- env.backends.onnx.wasm.numThreads=1
- env.backends.onnx.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/'
- ai=await pipeline('automatic-speech-recognition','Xenova/whisper-small',{quantized:true,progress_callback:p=>{if(p.status==='progress')say('AI download · '+p.file+' · '+Math.round(p.progress)+'%')}})
- }
- say('Generating captions on this device… Keep this tab open.')
- const mode=$('mode').value
- const result=await ai(samples,{chunk_length_s:25,stride_length_s:4,return_timestamps:true,...(['ta','en'].includes(mode)?{language:'tamil'}:{}),task:['en','translate'].includes(mode)?'translate':'transcribe'})
+ if(job!==j)return
+ const samples=decoded.getChannelData(0).slice()
+ const url=URL.createObjectURL(new Blob(['('+speechWorker.toString()+')()'],{type:'text/javascript'}))
+ const worker=new Worker(url);URL.revokeObjectURL(url)
+ statusText('Loading AI · first use needs internet')
+ let result
+ try{
+ result=await new Promise((resolve,reject)=>{
+ j.abort=()=>reject(Error('Cancelled'))
+ worker.onerror=e=>reject(Error(e.message||'AI could not start. Try importing SRT.'))
+ worker.onmessage=({data})=>data.error?reject(Error(data.error)):data.result?resolve(data.result):statusText(data.msg)
+ worker.postMessage({samples,mode:$('mode').value,model:$('model').value},[samples.buffer])
+ })
+ }finally{worker.terminate()}
+ if(job!==j)return
  const cues=[]
  for(const c of result.chunks||[]){
  const a=Math.max(c.timestamp[0]||0,cues.at(-1)?.[1]||0),b=Math.min(c.timestamp[1]??decoded.duration,decoded.duration)
  if(b>a&&c.text.trim())cues.push([a,b,c.text.trim()])
  }
- if(!cues.length)throw Error('No timed speech detected.')
- populate(cues);say('Review names, slang and timing before export.')
- }catch(e){say('AI unavailable: '+e.message+' Try Chrome on your laptop, or import SRT.')}finally{main.inert=false}
+ if(!cues.length&&result.text?.trim())cues.push([0,decoded.duration,result.text.trim()])
+ if(!cues.length)throw Error('No speech detected. Check the audio or import SRT.')
+ populate(cues);say('Review captions before export.');statusText(cues.length+' captions ready. Review them, then click Export video.')
 }
-async function renderVideo(){
- if(!clip||!v.videoWidth)return say('Choose a playable video first.')
- let rec,stream,frame
- try{
+async function renderVideo(j){
+ if(!list.children.length)throw Error('No captions yet. Click Generate, import SRT or add a line before export.')
  subtitles()
- if(!window.MediaRecorder||!v.captureStream)throw Error('Use desktop Chrome for video export.')
- main.inert=true
- v.pause();v.currentTime=0;v.playbackRate=1;v.muted=false
- if(v.seeking)await new Promise(resolve=>v.addEventListener('seeked',resolve,{once:true}))
- const c=document.createElement('canvas'),g=c.getContext('2d'),scale=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight))
- const w=c.width=2*Math.round(v.videoWidth*scale/2),h=c.height=2*Math.round(v.videoHeight*scale/2)
+ statusText('Preparing video…')
+ const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.25.0/dist/bundles/mediabunny.min.mjs')
+ if(job!==j)return
+ const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(clip)})
+ const track=await input.getPrimaryVideoTrack()
+ if(!track||!await track.canDecode())throw Error('Video codec unavailable. Use an H.264 MP4 in updated desktop Chrome.')
+ const scale=Math.min(1,Number($('quality').value)/Math.max(track.displayWidth,track.displayHeight))
+ const c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false})
+ const w=c.width=2*Math.round(track.displayWidth*scale/2),h=c.height=2*Math.round(track.displayHeight*scale/2)
  const cues=lines(true),font=h*Number($('size').value)/288,highlight=$('effect').selectedIndex===2
- function paint(){
- let t=v.currentTime
- g.drawImage(v,0,0,w,h)
+ function process(sample){
+ const t=sample.timestamp
+ sample.draw(g,0,0,w,h)
  const cue=cues.find(([a,b])=>t>=a&&t<b)
  if(cue){
  g.font='800 '+font+'px sans-serif';g.lineJoin='round';g.lineWidth=font*.14;g.strokeStyle='black'
@@ -144,26 +182,33 @@ async function renderVideo(){
  }
  })
  }
- say('Recording · '+Math.floor(t/v.duration*100)+'% · Keep this tab visible.')
- frame=requestAnimationFrame(paint)
+
+ return c
  }
- paint()
- stream=c.captureStream(30)
- const track=v.captureStream().getAudioTracks()[0]
- if(track)stream.addTrack(track)
- else if(!confirm('Audio capture unavailable. Export silent video?'))throw Error('Export cancelled.')
- const mimeType=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))
- rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:6000000})
- const parts=[]
- rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
- await new Promise((resolve,reject)=>{
- rec.onstop=resolve;rec.onerror=e=>reject(e.error);v.onended=()=>rec.stop()
- rec.start(1000);v.play().catch(reject)
- })
- if(!parts.length)throw Error('No video captured.')
- save(URL.createObjectURL(new Blob(parts,{type:mimeType})),'Kural.'+(mimeType.includes('mp4')?'mp4':'webm'))
- say('Export complete. Check your downloads.')
- }catch(e){say(e.message)}finally{cancelAnimationFrame(frame);v.onended=null;v.pause();if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());main.inert=false}
+ let error
+ for(const ext of ['mp4','webm']){
+ if(job!==j)return
+ try{
+ const output=new M.Output({format:ext==='mp4'?new M.Mp4OutputFormat():new M.WebMOutputFormat(),target:new M.BufferTarget()})
+ const conv=await M.Conversion.init({input,output,video:{codec:ext==='mp4'?'avc':'vp8',processedWidth:w,processedHeight:h,bitrate:w*h>1000000?6000000:3000000,forceTranscode:true,process},showWarnings:false})
+ if(!conv.isValid||conv.discardedTracks.some(d=>['video','audio'].includes(d.track.type)))throw Error('Cannot encode this video with audio. Try desktop Chrome and H.264/AAC MP4.')
+ if(job!==j)return
+ j.abort=()=>conv.cancel().catch(()=>{})
+ let prev=-1
+ conv.onProgress=p=>{const n=Math.min(99,Math.floor(100*p));if(job===j&&prev!==n){prev=n;statusText(n===99?'Finishing file…':'Rendering '+ext.toUpperCase()+' · '+n+'%',n)}}
+ await conv.execute()
+ if(job!==j)return
+ const bytes=output.target.buffer
+ if(!bytes?.byteLength)throw Error('Empty export. Try a shorter clip.')
+ const link=$('result')
+ clearResult();$('bar').hidden=false
+ link.href=URL.createObjectURL(new Blob([bytes],{type:'video/'+ext}))
+ link.download='Kural.'+ext;link.textContent='Download '+ext.toUpperCase()+' · '+(bytes.byteLength/1048576).toFixed(2)+' MB'
+ link.hidden=false;statusText('Video ready. If the download didn’t start, use the button below.',100)
+ say('Export ready. You can download again without rendering.');link.click();return
+ }catch(e){error=e}
+ }
+ throw error
 }
-$('generate').onclick=generate;$('mp4').onclick=renderVideo
+$('generate').onclick=()=>start(generate);$('mp4').onclick=()=>start(renderVideo)
 </script></html>
