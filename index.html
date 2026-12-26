@@ -6,9 +6,9 @@
 .btn.lime{color:#161a0e}#empty{background:radial-gradient(ellipse at 65% 0%,#4e674d66,transparent 55%),linear-gradient(155deg,#25322f,#191d24 68%);align-content:center;justify-items:center;border:1px dashed #7c8e7499;border-radius:12px}#empty .btn{padding:11px 21px}#empty svg{width:min(165px,90%);overflow:visible;max-height:15vh;margin-bottom:12px}#empty b{font-size:clamp(16px,2vw,22px)}#empty small{color:#c5ccc7}.controls button{display:grid;place-items:center}#presets{max-height:212px}summary{font-size:13px}#presets button{height:64px}.chosen{box-shadow:inset 0 0 0 1px var(--lime)}#needle{z-index:2}.mob{display:none}#monitor{min-height:0}#statusBox{overflow-wrap:anywhere}.timehelp{display:block;margin-top:9px}#track{touch-action:pan-x}.row button,.controls button{font-family:Arial,sans-serif}.side,.right{scrollbar-color:#474a51 #191a1e}#list:empty:after{font-size:14px}#pill{color:var(--lime);font-weight:700}
 @media(max-width:840px){.mob{display:flex;order:2;padding:8px 12px;background:var(--panel)}.mob button{flex:1}body:not(.styling) .side,body.styling .right{display:none}.right{max-height:80dvh}.side{order:3}.center{min-height:335px}#empty svg{max-height:9vh}.timeline h2{font-size:13px}.timeline #zoom{width:85px}.timeline{padding:7px 10px}#presets{max-height:144px}}
 @media(max-height:680px){#empty svg{max-height:68px;margin-bottom:0}#empty{gap:4px}}
-</style>
+.row input.source{width:100%;color:#d1fc71;background:#191d18;font-size:14px;padding:8px}</style>
 <main>
-<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V4.2</span></div>
+<header><div class=strip><div class=mark><i></i><i></i><i></i><i></i></div><strong>Kural Studio</strong><span class=tag>V5</span></div>
 <div class=strip><label class=btn>＋ Video<input id=file type=file accept="video/*"></label><button id=undo title="Undo (Ctrl Z)">↶ Undo</button><button id=redo title="Redo">↷ Redo</button></div>
 <div class=strip><button id=srt>Save SRT</button><select id=quality aria-label=Resolution><option value=1280>720p · Fast</option><option value=1920>1080p</option></select><button id=mp4 class=lime>Export video ↓</button></div></header>
 <div class=workspace>
@@ -33,7 +33,7 @@
 <section class=right><div class=pair><h2>Captions <em id=count>0</em></h2><label class=btn>Import SRT<input hidden type=file id=load accept=".srt"></label></div>
 <nav><select id=mode aria-label=Language><option value=en>Tamil → English</option><option value=roman>Tamil → Tanglish</option><option value=ta>Tamil → தமிழ்</option><option value=auto>Original language</option><option value=translate>Auto → English</option></select><select id=model aria-label="AI model"><option value=base>Fast AI</option><option value=small selected>Detailed AI</option></select></nav>
 <button id=generate class="lime wide">✦ Generate captions</button><label class=timehelp><input type=checkbox id=precise checked> AI word timing · slower</label><small id=help>Translations use estimated word timing. Clips over 60 seconds default to faster phrase timing.</small>
-<hr><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
+<hr><div style="font-size:12px;color:#ccc;margin-bottom:8px">Tanglish review · Edit the green Tamil line to regenerate. Edit the lower line for final spelling.</div><nav class=mini><button id=add>＋ Line</button><button id=gaps>Check gaps</button><button id=romanize title="Convert existing Tamil captions without running AI again">தமிழ் → Tanglish</button><button id=fix>Replace words</button><button id=restore hidden>Restore</button></nav>
 <div hidden id=corrections><input class=wide placeholder="Find text" id=from><input class=wide placeholder="Correct spelling or phrase" id=to><label><input type=checkbox id=keep> Remember on this device</label><button class=wide id=apply>Replace all</button><div id=savedWords class=mini></div></div><details id=wordpanel><summary style="cursor:pointer;margin-top:12px">Word timing · seconds</summary><small>Seek to a caption to adjust each word’s start.</small><div id=words></div></details>
 <small class=timehelp>Start and end in seconds · Drag clip edges in the timeline to trim.</small><div id=list></div></section></div>
 <nav class=mob><button class=lime id=capTab>Captions</button><button id=styleTab>Style &amp; effects</button></nav><div class=timeline><div class=pair><div class="strip mini"><h2>Timeline</h2><button id=split>Split</button><button id=join>Merge next</button></div><div class=strip><small>Zoom</small><input id=zoom aria-label=Zoom type=range min=1 max=12 step=.5 value=1></div></div>
@@ -216,8 +216,6 @@ async function generate(j){
  if(job!==j)return
  const cues=[]
  for(const c of result.chunks||[]){
- if($('mode').value==='roman')c.text=tanglish(c.text)
- for(const [from,to] of dictionary){if(c.text.includes(from)){c.text=c.text.split(from).join(to);c.times=null}}
  const previous=cues.at(-1)
  if(previous&&!c.times&&Math.abs(previous[1]-c.timestamp[0])<.3&&previous[2].toLowerCase()===c.text.trim().toLowerCase()){previous[1]=Math.min(decoded.duration,c.timestamp[1]);continue}
  const a=Math.max(c.timestamp[0]||0,cues.at(-1)?.[1]||0),b=Math.min(c.timestamp[1]??decoded.duration,decoded.duration)
@@ -234,7 +232,12 @@ async function generate(j){
  if(!cues.length&&result.text?.trim())cues.push([0,decoded.duration,result.text.trim()])
  if(!cues.length)throw Error('No speech detected. Check the audio or import SRT.')
  for(let i=1;i<cues.length;i++)if(cues[i][0]-cues[i-1][1]<.25)cues[i-1][1]=cues[i][0]
- for(const item of cues){item[0]=+item[0].toFixed(3);item[1]=+item[1].toFixed(3)}
+ for(const item of cues){
+ const original=item[2]
+ if($('mode').value==='roman'){item[4]=original;item[2]=convert(original)}
+ else item[2]=correct(original)
+ if(original.split(/\s+/).length!==item[2].split(/\s+/).length)item[3]=null
+ item[0]=+item[0].toFixed(3);item[1]=+item[1].toFixed(3)}
  populate(cues.filter(x=>x[1]>x[0]));say('Review names and numbers before export.');statusText((result.stopped?'Partial draft · ':'')+cues.length+' captions · '+result.retries+' sections retried. Use Check gaps before exporting.')
 }
 async function renderVideo(j){
@@ -287,7 +290,7 @@ const canvas=$('overlay'),ctx=canvas.getContext('2d'),num=x=>Math.round(x*1000)/
 let offset=.5,cache=[],activeRow=null,peaks=[],undo=[],redo=[],current='',loading=false,raf,template=0
 const fields=['quality','font','motion','color','accent','height','size','effect','caps','box','keywords','emoji']
 function state(){
- return JSON.stringify({rows:[...list.children].map(r=>[r.children[1].value,r.children[2].value,r.lastChild.value,r.times]),settings:fields.map(k=>$(k).type==='checkbox'?$(k).checked:$(k).value),offset,template})
+ return JSON.stringify({rows:[...list.children].map(r=>[r.children[1].value,r.children[2].value,r.lastChild.value,r.times,r.source]),settings:fields.map(k=>$(k).type==='checkbox'?$(k).checked:$(k).value),offset,template})
 }
 function refreshHistory(){
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
@@ -365,9 +368,34 @@ async function choose(f){
 }
 v.onloadedmetadata=()=>{$("precise").checked=v.duration<=60;$('ratio').textContent=v.videoWidth+' × '+v.videoHeight;fit();preview()}
 v.onerror=()=>say('This browser cannot preview this clip. Try H.264 MP4.')
-function row(a,b,t,times=null){
+
+function correct(text,pairs=dictionary){
+ for(const [from,to] of pairs){
+ const escaped=from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+ text=text.replace(new RegExp('(?<![\\p{L}\\p{M}\\p{N}])'+escaped+'(?![\\p{L}\\p{M}\\p{N}])','giu'),()=>to)
+ }
+ return text
+}
+function convert(t){return correct(tanglish(correct(t)))}
+function attach(r,source){
+ const txt=r.lastChild
+ let field=r.querySelector('.source')
+ if(!field){
+ field=document.createElement('input');field.className='source'
+ field.title='Edit Tamil here to regenerate the Tanglish below'
+ field.setAttribute('aria-label',field.title)
+ field.oninput=()=>{r.source=field.value;txt.value=convert(field.value)}
+ txt.before(field)
+ }
+ field.value=r.source=source
+ txt.setAttribute('aria-label','Final caption')
+}
+function detach(r){r.querySelector('.source')?.remove();r.source=null}
+function row(a,b,t,times=null,source=null){
+
  const r=document.createElement('div');r.className='row';r.innerHTML='<button title="Play from here">▶︎</button><input type=number min=0 step=.001 aria-label=Start><input type=number min=0 step=.001 aria-label=End><button title="Delete line">×</button><input placeholder="Caption text">'
  const [play,start,end,del,txt]=r.children;start.value=a;end.value=b;txt.value=t;r.times=times
+ if(source!=null)attach(r,source)
  play.onclick=()=>{v.currentTime=+start.value;v.play().catch(()=>{})}
  del.onclick=()=>{r.remove();commit()}
  txt.onfocus=()=>{if(clip&&v.paused&&(+start.value>v.currentTime||+end.value<=v.currentTime))v.currentTime=+start.value}
@@ -417,13 +445,13 @@ $('split').onclick=()=>{
  const [a,b,text,r]=item,w=text.split(/\s+/)
  if(w.length<2)return say('Splitting requires at least two words.')
  const times=starts(a,b,w,r),n=Math.min(w.length-1,times.filter(x=>x<t).length)
- r.lastChild.value=w.slice(0,n).join(' ');r.children[2].value=t;r.times=times.slice(0,n)
+ detach(r);r.lastChild.value=w.slice(0,n).join(' ');r.children[2].value=t;r.times=times.slice(0,n)
  insert(t,b,w.slice(n).join(' '),[t,...times.slice(n+1)])
 }
 $('join').onclick=()=>{
  const all=lines(),i=all.findIndex(x=>x[3]===activeRow)
  if(i<0||!all[i+1])return say('Select a caption with another line after it.')
- const r=all[i][3];r.children[2].value=all[i+1][1];r.lastChild.value+=' '+all[i+1][2];r.times=null;all[i+1][3].remove();commit()
+ const r=all[i][3];detach(r);r.children[2].value=all[i+1][1];r.lastChild.value+=' '+all[i+1][2];r.times=null;all[i+1][3].remove();commit()
 }
 let dictionary=[]
 try{dictionary=JSON.parse(localStorage.getItem('kural:dictionary')||'[]')}catch{}
@@ -444,7 +472,7 @@ $('apply').onclick=()=>{
  if(!from||!to)return say('Enter both a phrase and its correction.')
  let changed=0
  for(const r of list.children){
- const t=r.lastChild,updated=t.value.split(from).join(to)
+ const t=r.lastChild,updated=correct(t.value,[[from,to]])
  if(t.value!==updated){changed++;r.times=null;t.value=updated}
  }
  if($('keep').checked){dictionary=dictionary.filter(d=>d[0]!==from);dictionary.push([from,to]);dictionaryView()}
@@ -642,6 +670,8 @@ $('capTab').onclick=()=>tabs(false);$('styleTab').onclick=()=>tabs(true)
 
 function tanglish(text){
  const phrases={
+ 'அவர்களுக்கு':'avangalukku','அவர்கள்':'avanga','அவங்க':'avanga','எங்களுடைய':'engaloda','எங்களோட':'engaloda','உங்கள்':'unga','உங்க':'unga','உங்களுடைய':'ungaloda','எனக்கு':'enakku','நமக்கு':'namakku','உங்களுக்கு':'ungalukku','இன்றைக்கு':'innaikku','இன்னிக்கு':'inniku','நாளைக்கு':'naalaikku','நேற்று':'nethu','இப்போது':'ippo','எப்பொழுது':'eppo','எங்கே':'enga','எந்த':'endha','அந்த':'andha','இந்த':'indha','அப்படி':'appadi','இப்படி':'ippadi','என்பது':'enbadhu','இருக்கிறது':'irukkudhu','இருக்கிறேன்':'irukken','இருக்கிறீர்கள்':'irukkeenga','இருக்கீங்களா':'irukkeengala','இருக்கிறார்கள்':'irukkaanga','இருக்கிறோம்':'irukkom','இல்லை':'illa','முடியும்':'mudiyum','முடியுமா':'mudiyuma','வேண்டும்':'venum','வேணும்':'venum','வேண்டாம்':'vendaam','எல்லாருக்கும்':'ellaarukkum','எல்லோரும்':'ellaarum','எல்லாரும்':'ellaarum','எல்லாம்':'ellaam','நல்லது':'nalladhu','அதுக்கு':'adhukku','அதுவும்':'adhuvum','இதுக்கு':'idhukku','அடுத்து':'aduthu','அதுக்கப்புறம்':'adhukkapparam','முதலில்':'mudhalla','கூட':'kooda','காலையில்':'kaalaiyila','செய்கிறேன்':'seiren','செய்றோம்':'seirom','பண்றோம்':'panrom','பண்றேன்':'panren','பண்ண':'panna','பண்ணுங்க':'pannunga','பண்ணிட்டு':'pannittu','பாருங்க':'paarunga','போறேன்':'poren','போகிறோம்':'porom','போரோம்':'porom','சொல்றேன்':'solren','பேசுகிறேன்':'pesuren','வருகிறேன்':'varen','வாருங்கள்':'vaanga','என்று':'endru','நீங்கதான்':'neengadhaan','ரொம்பவும்':'rombavum','அழகு':'azhagu','வாழ்க்கை':'vaazhkai','பிறகு':'piragu','போட்டு':'pottu','போடணும்':'podanum','பேருக்கு':'perukku','பேருக்குச்':'perukku','ஆயிரம்':'aayiram','அரை':'arai','அரைக்':'arai','தண்ணீர்':'thanneer','தண்ணி':'thanni','எண்ணெய்':'ennai','வெங்காயம்':'vengayam','தக்காளி':'thakkaali','பூண்டு':'poondu','மிளகு':'milagu','குழம்பு':'kuzhambu','தூள்':'thool','இஞ்சி':'inji','பச்சை':'pachai','பட்டை':'pattai','கிரேவியை':'gravy-a','கிரேவிக்கு':'gravy-ku','கிரேவில':'gravy-la','சோம்பு':'sombu','சோம்ப':'somba','மசாலா':'masala','ஏலக்காய்':'elakkai','ஏலக்கா':'elakka','கொத்தமல்லி':'kothamalli','தேங்காய்':'thengaai','அரைத்து':'araichu','போடுங்க':'podunga','கொடுத்து':'kuduthu','கொடுக்க':'kudukka','வதக்கி':'vadhakki','பச்ச':'pacha','கேட்டரிங்':'catering','கேட்டர்ஸ்':'caterers','கேட்ரஸ்':'caterers','கேட்ரிங்':'catering','ஆர்டர்':'order','போட்டோ':'photo','போட்டோகிராபி':'photography','புகைப்படம்':'pugaippadam','கேமரா':'camera','டான்ஸ்':'dance','டிஜிட்டல்':'digital','மார்க்கெட்டிங்':'marketing','பிசினஸ்':'business','ஃபோன்':'phone','போன்':'phone','லைவ்':'live','இன்ஸ்டாகிராம்':'Instagram','யூடியூப்':'YouTube','ரீல்ஸ்':'reels','ஹாய்':'Hi','ஹலோ':'Hello','வெல்கம்':'Welcome','மிஸ்':'Miss','மிஸஸ்':'Mrs','சார்':'sir','ஆயில்':'oil','ஃபர்ஸ்ட்':'first','ஃபேஸ்புக்':'Facebook','ப்ராஜெக்ட்':'project','ஆடியோ':'audio','எடிட்டிங்':'editing','கமெண்ட்':'comment','சூப்பர்':'super','செம':'sema','அருமை':'arumai','கண்டிப்பா':'kandippa','உண்மையா':'unmaiya','வாழ்த்துக்கள்':'vaazhthukkal',
+
  'வணக்கம்':'Vanakkam','தமிழ்':'Tamil','தமிழில்':'Tamilil','இன்று':'indru','இன்னைக்கு':'innaikku','நாம்':'naam','நான்':'naan','நம்ம':'namma','நம்முடைய':'nammudaiya','எப்படி':'eppadi','எப்டி':'epdi','இது':'idhu','அது':'adhu','எது':'edhu','என்ன':'enna','என்னுடைய':'ennudaiya','நீங்க':'neenga','நீங்கள்':'neengal','நாங்க':'naanga','நண்பர்களே':'nanbargale','நண்பர்கள்':'nanbargal','வாங்க':'vaanga','பார்க்கலாம்':'paarkkalaam','பாக்கலாம்':'paakkalaam','பண்ணலாம்':'pannalaam','செய்ய':'seiya','செய்து':'seidhu','இருக்கு':'irukku','இருக்கீங்க':'irukkeenga','மிகவும்':'migavum','ரொம்ப':'romba','நல்லா':'nalla','நன்றி':'nandri','அனைவருக்கும்':'anaivarukkum','வந்து':'vandhu','சொல்லுங்க':'sollunga','பேசுறேன்':'pesuren','போறோம்':'porom','சாப்பாடு':'saappaadu','கொஞ்சம்':'konjam','அப்புறம்':'appuram','இப்போ':'ippo','இப்ப':'ippa','சரி':'seri','தான்':'thaan','காலை':'kaalai','சிக்கன்':'chicken','கிரேவி':'gravy','வீடியோ':'video','விடியோ':'video','லைக்':'like','ஷேர்':'share','சப்ஸ்கிரைப்':'subscribe','சேனல்':'channel','கிலோ':'kilo','கிராம்':'gram','லிட்டர்':'litre','சென்னை':'Chennai','கிஷோர்':'Kishore'
  }
  const vowels={'அ':'a','ஆ':'aa','இ':'i','ஈ':'ee','உ':'u','ஊ':'oo','எ':'e','ஏ':'ae','ஐ':'ai','ஒ':'o','ஓ':'o','ஔ':'au','ஃ':'h','ஂ':'m','ௐ':'om'}
@@ -665,7 +695,7 @@ function tanglish(text){
  if(ch==='த'&&word[i+1]==='த'&&m==='்')c='t'
  if(ch==='ட'&&prev&&(!dead||prev==='ண')&&m!=='்')c='d'
  if(ch==='ப'&&prev==='ம'&&dead)c='b'
- if(ch==='ச'&&(m==='்'||(dead&&'சஞ'.includes(prev))))c=m==='்'?'c':'ch'
+ if(ch==='ச'&&(m==='்'||(dead&&'சஞ'.includes(prev))))c=m==='்'&&word[i+1]==='ச'?'c':'ch'
  if(ch==='ற'&&prev==='ற'&&dead){out=out.slice(0,-1);c='tr'}
  if(ch==='ற'&&prev==='ன'&&dead)c='dr'
  if(ch==='ஞ'&&m==='்'&&word[i+1]==='ச')c='n'
@@ -678,8 +708,8 @@ function tanglish(text){
 $('romanize').onclick=()=>{
  let changed=0
  for(const r of list.children){
- const t=r.lastChild,newText=tanglish(t.value)
- if(t.value!==newText){t.value=newText;changed++}
+ const t=r.lastChild,newText=convert(t.value)
+ if(/[\u0b80-\u0bff]/u.test(t.value)&&t.value!==newText){attach(r,t.value);t.value=newText;changed++}
  }
  if(changed){commit();say(changed+' lines converted to Tanglish. Undo restores Tamil.')}
  else say('No Tamil script found. Choose Tamil → Tanglish and generate from the original audio.')
